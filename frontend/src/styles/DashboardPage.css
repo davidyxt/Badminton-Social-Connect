@@ -3,8 +3,8 @@
   max-width: 480px;
   min-height: 100dvh;
   margin: 0 auto;
-  padding-top: 62px;
-  padding-bottom: 90px;
+  padding-top: var(--top-bar-h);
+  padding-bottom: calc(12px + var(--bottom-nav-h));
   background: #f5f6f8;
   color: #202536;
 }

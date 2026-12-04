@@ -8,7 +8,8 @@
 
   width: 100%;
   max-width: 480px;
-  height: 78px;
+  height: var(--bottom-nav-h);
+  padding-bottom: var(--safe-bottom);
 
   display: grid;
   grid-template-columns: repeat(4, 1fr);

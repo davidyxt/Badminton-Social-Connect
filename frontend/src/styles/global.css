@@ -1,5 +1,18 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
+/*
+  Fixed bar heights. The safe-area insets are 0 in a normal browser tab and
+  cover the notch / home indicator when the app runs full screen (home
+  screen PWA, or a native wrapper later). viewport-fit=cover in index.html
+  turns them on.
+*/
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --top-bar-h: calc(62px + var(--safe-top));
+  --bottom-nav-h: calc(78px + var(--safe-bottom));
+}
+
 * {
   box-sizing: border-box;
   font-family: 'Inter', sans-serif;
@@ -11,11 +24,29 @@ body,
   margin: 0;
   padding: 0;
   width: 100%;
-  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/*
+  The body colour shows behind Safari's toolbar and in overscroll, so it
+  matches each screen instead of the default white.
+*/
+html,
+body {
+  background: #f5f6f8;
+}
+
+body:has(.landing-page) {
+  background: #2e4d84;
+}
+
+body:has(.auth-page) {
+  background: #ffffff;
 }
 
 body {
   min-width: 320px;
+  -webkit-tap-highlight-color: transparent;
 }
 
 #root {

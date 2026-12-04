@@ -10,7 +10,10 @@
     min-height: 100dvh;
   
     margin: 0 auto;
-    padding: 16px 22px 24px;
+    padding:
+      calc(16px + var(--safe-top))
+      22px
+      calc(24px + var(--safe-bottom));
   
     background: #2e4d84;
     color: white;
@@ -243,7 +246,10 @@
   @media (max-width: 370px) {
   
     .landing-page {
-      padding: 14px 18px 20px;
+      padding:
+        calc(14px + var(--safe-top))
+        18px
+        calc(20px + var(--safe-bottom));
     }
   
   

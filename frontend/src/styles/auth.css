@@ -597,7 +597,7 @@
     /* Close button */
   
     .auth-close-button {
-      top: 28px;
+      top: calc(28px + var(--safe-top));
       right: 28px;
   
       width: 40px;
@@ -836,7 +836,7 @@
   
   
     .auth-close-button {
-      top: 20px;
+      top: calc(20px + var(--safe-top));
       right: 20px;
   
       width: 38px;

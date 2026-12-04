@@ -6,8 +6,8 @@
   
     margin: 0 auto;
   
-    padding-top: 62px;
-    padding-bottom: 78px;
+    padding-top: var(--top-bar-h);
+    padding-bottom: var(--bottom-nav-h);
   
     background: #f5f6f8;
   
@@ -256,9 +256,9 @@
     min-height:
       calc(
         100dvh -
-        62px -
+        var(--top-bar-h) -
         58px -
-        78px
+        var(--bottom-nav-h)
       );
   
     display: flex;

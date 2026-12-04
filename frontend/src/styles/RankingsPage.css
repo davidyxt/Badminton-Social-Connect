@@ -4,7 +4,7 @@
   max-width: 480px;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: 62px 0 80px;
+  padding: var(--top-bar-h) 0 calc(2px + var(--bottom-nav-h));
   box-sizing: border-box;
   background: #f5f6f8;
   color: #202536;

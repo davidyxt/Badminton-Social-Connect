@@ -8,13 +8,13 @@
   
     width: 100%;
     max-width: 480px;
-    height: 62px;
+    height: var(--top-bar-h);
   
     display: flex;
     align-items: center;
     justify-content: space-between;
   
-    padding: 0 16px;
+    padding: var(--safe-top) 16px 0;
   
     background: #294b87;
   

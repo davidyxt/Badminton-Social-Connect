@@ -6,8 +6,8 @@
   
     margin: 0 auto;
   
-    padding-top: 62px;
-    padding-bottom: 150px;
+    padding-top: var(--top-bar-h);
+    padding-bottom: calc(72px + var(--bottom-nav-h));
   
     background: #f5f6f8;
   
@@ -625,7 +625,7 @@
     position: fixed;
   
     left: 50%;
-    bottom: 78px;
+    bottom: var(--bottom-nav-h);
   
     transform:
       translateX(-50%);
