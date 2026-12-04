@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import {
   signUp,
   signInWithGoogle,
-  completePlayerRegistration,
 } from "../services/authService";
 import Captcha, { useCaptcha } from "../components/auth/Captcha";
 import { getAuthErrorMessage } from "../utils/authErrors";
@@ -96,7 +95,7 @@ function SignupPage() {
       });
 
       if (session) {
-        await completePlayerRegistration();
+        // The sign-up trigger already ran the age gate from the form data.
         navigate("/dashboard");
       } else {
         // Email verification is on: no session until the link is clicked.

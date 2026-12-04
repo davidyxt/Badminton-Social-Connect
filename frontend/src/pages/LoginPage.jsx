@@ -4,7 +4,6 @@ import {
   signIn,
   signInWithGoogle,
   resendVerificationEmail,
-  completePlayerRegistration,
 } from "../services/authService";
 import Captcha, { useCaptcha } from "../components/auth/Captcha";
 import { getAuthErrorMessage } from "../utils/authErrors";
@@ -59,8 +58,9 @@ function LoginPage() {
 
     try {
       await signIn(formData.email, formData.password, captcha.token);
-      await completePlayerRegistration();
 
+      // ProtectedRoute sends players who have not passed the 18+ age gate
+      // to /complete-registration once AuthContext has loaded their status.
       navigate("/dashboard");
     } catch (err) {
       if (err.code === "email_not_confirmed") {
