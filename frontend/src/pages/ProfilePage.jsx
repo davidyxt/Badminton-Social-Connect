@@ -69,7 +69,8 @@ function ProfilePage() {
   }, []);
 
   const setField = (field) => (e) => {
-    const value = e.target.type === "checkbox" ? e.target.checked : e.target.value;
+    const value =
+      e.target.type === "checkbox" ? e.target.checked : e.target.value;
     setDraft((previous) => ({ ...previous, [field]: value }));
   };
 
@@ -107,7 +108,8 @@ function ProfilePage() {
     }
   };
 
-  const displayName = user?.name || user?.firstName || user?.username || "Player";
+  const displayName =
+    user?.name || user?.firstName || user?.username || "Player";
   const initials = user?.initials || displayName.slice(0, 2).toUpperCase();
 
   return (
@@ -134,7 +136,9 @@ function ProfilePage() {
               <div className="profile-summary-info">
                 <h2>{displayName}</h2>
                 <div className="profile-tags">
-                  <span className="profile-level">{label(user.selfRatingBand)}</span>
+                  <span className="profile-level">
+                    {label(user.selfRatingBand)}
+                  </span>
                   <span className="profile-reliability">
                     {user.reliability == null
                       ? "Reliability unavailable"
@@ -217,15 +221,25 @@ function ProfilePage() {
                 </label>
                 <label>
                   First name
-                  <input required value={draft.firstName} onChange={setField("firstName")} />
+                  <input
+                    required
+                    value={draft.firstName}
+                    onChange={setField("firstName")}
+                  />
                 </label>
                 <label>
                   Last name
-                  <input value={draft.lastName} onChange={setField("lastName")} />
+                  <input
+                    value={draft.lastName}
+                    onChange={setField("lastName")}
+                  />
                 </label>
                 <label>
                   Playing level
-                  <select value={draft.selfRatingBand} onChange={setField("selfRatingBand")}>
+                  <select
+                    value={draft.selfRatingBand}
+                    onChange={setField("selfRatingBand")}
+                  >
                     {LEVELS.map((v) => (
                       <option value={v} key={v}>
                         {label(v)}
@@ -259,7 +273,11 @@ function ProfilePage() {
               <ShieldCheck size={18} />
               <p>Visibility is enforced by the backend.</p>
             </div>
-            <button className="profile-signout-button" type="button" onClick={logout}>
+            <button
+              className="profile-signout-button"
+              type="button"
+              onClick={logout}
+            >
               Sign Out
             </button>
           </main>

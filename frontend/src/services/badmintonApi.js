@@ -67,11 +67,13 @@ export const searchPlayers = async (query) =>
 // Up to 100 discoverable players, as { playerId, displayName }, for pages
 // that only need names.
 export const listPlayers = async () =>
-  list(await rpc("search_players", { p_query: null, p_limit: 100 })).map((p) => ({
-    ...p,
-    playerId: p.id,
-    displayName: p.name,
-  }));
+  list(await rpc("search_players", { p_query: null, p_limit: 100 })).map(
+    (p) => ({
+      ...p,
+      playerId: p.id,
+      displayName: p.name,
+    }),
+  );
 
 export const mapPlayer = (p) => ({
   ...p,
@@ -164,7 +166,7 @@ export async function createGame(form) {
         proposed_time: start.toISOString(),
       })
       .select("post_id, format, suburb, proposed_time, status")
-      .single()
+      .single(),
   );
   return { ...form, id: row.post_id, ...row, venue: row.suburb };
 }
@@ -175,9 +177,11 @@ export const requestToJoin = (postId, message = null) =>
 export const withdrawRequest = (postId) =>
   rpc("withdraw_request", { p_post_id: postId });
 
-export const acceptInvite = (postId) => rpc("accept_invite", { p_post_id: postId });
+export const acceptInvite = (postId) =>
+  rpc("accept_invite", { p_post_id: postId });
 
-export const declineInvite = (postId) => rpc("decline_invite", { p_post_id: postId });
+export const declineInvite = (postId) =>
+  rpc("decline_invite", { p_post_id: postId });
 
 export const getJoinRequests = async (postId) =>
   list(await rpc("get_join_requests", { p_post_id: postId }));
@@ -229,7 +233,7 @@ export const markNotificationRead = (notificationId) =>
     supabase
       .from("notification")
       .update({ is_read: true })
-      .eq("notification_id", notificationId)
+      .eq("notification_id", notificationId),
   );
 
 export const markNotificationsRead = () => rpc("mark_all_notifications_read");
@@ -269,7 +273,11 @@ export const listLeagues = async () =>
 
 export async function getLeague(leagueId) {
   const row = await unwrap(
-    supabase.from("mini_league").select("*").eq("league_id", leagueId).maybeSingle()
+    supabase
+      .from("mini_league")
+      .select("*")
+      .eq("league_id", leagueId)
+      .maybeSingle(),
   );
   return row ? toLeague(row) : null;
 }
@@ -281,13 +289,15 @@ export const getStandings = async (leagueId) =>
         .from("league_standing")
         .select("*")
         .eq("league_id", leagueId)
-        .order("points", { ascending: false })
-    )
+        .order("points", { ascending: false }),
+    ),
   ).map(toStanding);
 
 export const getMyStandings = async (playerId) =>
   list(
-    await unwrap(supabase.from("league_standing").select("*").eq("player_id", playerId))
+    await unwrap(
+      supabase.from("league_standing").select("*").eq("player_id", playerId),
+    ),
   ).map(toStanding);
 
 export const getLeagueMatches = async () => [];

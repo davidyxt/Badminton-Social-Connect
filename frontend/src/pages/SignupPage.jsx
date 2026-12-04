@@ -1,9 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import {
-  signUp,
-  signInWithGoogle,
-} from "../services/authService";
+import { signUp, signInWithGoogle } from "../services/authService";
 import Captcha, { useCaptcha } from "../components/auth/Captcha";
 import { getAuthErrorMessage } from "../utils/authErrors";
 import { PASSWORD_HINT, getPasswordError } from "../utils/passwordPolicy";
@@ -78,7 +75,7 @@ function SignupPage() {
       // again when the account is created.
       if (!(await isUsernameAvailable(formData.username.trim()))) {
         setError(
-          "That username is taken or not allowed. Use 3-20 letters, numbers, _ or ."
+          "That username is taken or not allowed. Use 3-20 letters, numbers, _ or .",
         );
         return;
       }
@@ -100,7 +97,7 @@ function SignupPage() {
       } else {
         // Email verification is on: no session until the link is clicked.
         setMessage(
-          "Check your email and click the verification link, then log in to continue."
+          "Check your email and click the verification link, then log in to continue.",
         );
       }
     } catch (err) {
@@ -310,8 +307,15 @@ function SignupPage() {
                 required
               />
               <span>
-                I accept the <a href="/terms" target="_blank">terms of use</a>{" "}
-                and the <a href="/privacy" target="_blank">privacy notice</a>.
+                I accept the{" "}
+                <a href="/terms" target="_blank">
+                  terms of use
+                </a>{" "}
+                and the{" "}
+                <a href="/privacy" target="_blank">
+                  privacy notice
+                </a>
+                .
               </span>
             </label>
 

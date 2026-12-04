@@ -11,7 +11,7 @@ function AuthCallbackPage() {
 
   const params = new URLSearchParams(window.location.search);
   const [error] = useState(
-    params.get("error_description") || params.get("error") || ""
+    params.get("error_description") || params.get("error") || "",
   );
 
   useEffect(() => {

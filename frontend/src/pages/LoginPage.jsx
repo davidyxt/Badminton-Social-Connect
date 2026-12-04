@@ -75,7 +75,6 @@ function LoginPage() {
     }
   };
 
-
   const handleResend = async () => {
     setError("");
     setLoading(true);
@@ -87,7 +86,7 @@ function LoginPage() {
       setMessage("Verification email sent. Check your inbox.");
     } catch (err) {
       setError(
-        getAuthErrorMessage(err, "Unable to resend the verification email.")
+        getAuthErrorMessage(err, "Unable to resend the verification email."),
       );
     } finally {
       captcha.reset();
@@ -109,18 +108,12 @@ function LoginPage() {
 
   return (
     <div className="auth-page">
-
-    <Link
-        to="/"
-        className="auth-close-button"
-        aria-label="Back to main menu"
-        >
+      <Link to="/" className="auth-close-button" aria-label="Back to main menu">
         ×
-    </Link>
+      </Link>
 
       <div className="auth-brand-panel">
         <div className="auth-brand-content">
-
           <h1>Badminton Social Connect</h1>
 
           <p>
@@ -137,9 +130,7 @@ function LoginPage() {
 
             <h2>Log in to your account</h2>
 
-            <p>
-              Enter your details below to continue.
-            </p>
+            <p>Enter your details below to continue.</p>
           </div>
 
           <form onSubmit={handleSubmit} className="auth-form">
@@ -237,8 +228,7 @@ function LoginPage() {
           </button>
 
           <div className="auth-footer-text">
-            Don't have an account?{" "}
-            <Link to="/signup">Create an account</Link>
+            Don't have an account? <Link to="/signup">Create an account</Link>
           </div>
         </div>
       </div>

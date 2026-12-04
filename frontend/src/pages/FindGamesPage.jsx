@@ -59,7 +59,11 @@ function FindGamesPage() {
           <Search size={18} />
           <input
             type="search"
-            placeholder={tab === "matches" ? "Search games or suburbs" : "Search players or suburbs"}
+            placeholder={
+              tab === "matches"
+                ? "Search games or suburbs"
+                : "Search players or suburbs"
+            }
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
