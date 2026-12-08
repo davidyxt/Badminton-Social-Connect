@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { signOut } from "../services/authService";
 import "../styles/auth.css";
+import Notice from "../components/common/Notice";
 
 // Landing page for the sign-up verification link. Supabase has already marked
 // the email as verified before redirecting here. We end any session the link
@@ -18,9 +19,7 @@ function EmailConfirmedPage() {
     const hash = new URLSearchParams(window.location.hash.slice(1));
 
     return (
-      query.get("error_description") ||
-      hash.get("error_description") ||
-      ""
+      query.get("error_description") || hash.get("error_description") || ""
     );
   });
 
@@ -41,9 +40,7 @@ function EmailConfirmedPage() {
     return (
       <div className="auth-form-section">
         <div className="auth-card">
-          <div className="auth-error" role="alert">
-            {error}
-          </div>
+          <Notice>{error}</Notice>
 
           <div className="auth-footer-text">
             Try logging in to resend the verification email.{" "}

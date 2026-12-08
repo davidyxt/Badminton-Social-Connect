@@ -8,6 +8,8 @@ import {
 import Captcha, { useCaptcha } from "../components/auth/Captcha";
 import { getAuthErrorMessage } from "../utils/authErrors";
 import "../styles/auth.css";
+import Spinner from "../components/common/Spinner";
+import Notice from "../components/common/Notice";
 
 function LoginPage() {
   const navigate = useNavigate();
@@ -177,14 +179,10 @@ function LoginPage() {
               />
             </div>
 
-            {message && (
-              <div className="auth-message" role="status">
-                {message}
-              </div>
-            )}
+            <Notice tone="success">{message}</Notice>
 
             {error && (
-              <div className="auth-error" role="alert">
+              <Notice>
                 {error}
 
                 {needsVerification && (
@@ -200,7 +198,7 @@ function LoginPage() {
                     </button>
                   </>
                 )}
-              </div>
+              </Notice>
             )}
 
             <Captcha captcha={captcha} />
@@ -210,7 +208,7 @@ function LoginPage() {
               className="auth-primary-button"
               disabled={loading || !captcha.ready}
             >
-              {loading ? "Logging in..." : "Log In"}
+              {loading ? <Spinner inline label="Logging in" /> : "Log In"}
             </button>
           </form>
 

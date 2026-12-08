@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import Spinner from "../common/Spinner";
 
 // Signed-out players go to /login. Signed-in players who have not passed the
 // 18+ age gate yet go to /complete-registration: until then the database hides
@@ -8,7 +9,7 @@ function ProtectedRoute({ requireRegistration = true }) {
   const { session, player, loading } = useAuth();
   const location = useLocation();
 
-  if (loading) return null;
+  if (loading) return <Spinner fullScreen />;
 
   if (!session) return <Navigate to="/login" replace />;
 

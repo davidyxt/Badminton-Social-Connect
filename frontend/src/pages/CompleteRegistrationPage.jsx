@@ -6,8 +6,10 @@ import {
   listStates,
   registerPlayer,
 } from "../services/playerService";
-import { isOldEnough } from "../config/legal";
+import { isOldEnough, latestAdultBirthDate } from "../config/legal";
 import "../styles/auth.css";
+import Spinner from "../components/common/Spinner";
+import Notice from "../components/common/Notice";
 
 // The 18+ age gate for anyone who has an account but has not completed it:
 // everyone who signs in with Google, and anyone whose sign-up form did not
@@ -20,7 +22,7 @@ function CompleteRegistrationPage() {
   const [states, setStates] = useState([]);
   const [formData, setFormData] = useState({
     username: player?.username ?? "",
-    dateOfBirth: "",
+    dateOfBirth: latestAdultBirthDate(),
     stateCode: "",
     ageDeclared: false,
     termsAccepted: false,
@@ -29,7 +31,9 @@ function CompleteRegistrationPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    listStates().then(setStates).catch(() => setStates([]));
+    listStates()
+      .then(setStates)
+      .catch(() => setStates([]));
   }, []);
 
   useEffect(() => {
@@ -57,8 +61,13 @@ function CompleteRegistrationPage() {
 
     try {
       const username = formData.username.trim();
-      if (username !== player?.username && !(await isUsernameAvailable(username))) {
-        setError("That username is taken or not allowed. Use 3-20 letters, numbers, _ or .");
+      if (
+        username !== player?.username &&
+        !(await isUsernameAvailable(username))
+      ) {
+        setError(
+          "That username is taken or not allowed. Use 3-20 letters, numbers, _ or .",
+        );
         setLoading(false);
         return;
       }
@@ -85,8 +94,8 @@ function CompleteRegistrationPage() {
         <div className="auth-brand-content">
           <h1>Almost there</h1>
           <p>
-            Due to safety concerns, Badminton Social Connect is for 18+ only. Confirm a few details to
-            start finding games.
+            Due to safety concerns, Badminton Social Connect is for 18+ only.
+            Confirm a few details to start finding games.
           </p>
         </div>
       </div>
@@ -127,6 +136,7 @@ function CompleteRegistrationPage() {
                   value={formData.dateOfBirth}
                   onChange={handleChange}
                   autoComplete="bday"
+                  max={latestAdultBirthDate()}
                   required
                 />
               </div>
@@ -140,7 +150,9 @@ function CompleteRegistrationPage() {
                   onChange={handleChange}
                   required
                 >
-                  <option value="" disabled>Choose</option>
+                  <option value="" disabled>
+                    Choose
+                  </option>
                   {states.map((s) => (
                     <option key={s.state_code} value={s.state_code}>
                       {s.name}
@@ -170,23 +182,26 @@ function CompleteRegistrationPage() {
                 required
               />
               <span>
-                I accept the <a href="/terms" target="_blank">terms of use</a>{" "}
-                and the <a href="/privacy" target="_blank">privacy notice</a>.
+                I accept the{" "}
+                <a href="/terms" target="_blank">
+                  terms of use
+                </a>{" "}
+                and the{" "}
+                <a href="/privacy" target="_blank">
+                  privacy notice
+                </a>
+                .
               </span>
             </label>
 
-            {error && (
-              <div className="auth-error" role="alert">
-                {error}
-              </div>
-            )}
+            <Notice>{error}</Notice>
 
             <button
               type="submit"
               className="auth-primary-button"
               disabled={loading}
             >
-              {loading ? "Saving..." : "Continue"}
+              {loading ? <Spinner inline label="Saving" /> : "Continue"}
             </button>
           </form>
 

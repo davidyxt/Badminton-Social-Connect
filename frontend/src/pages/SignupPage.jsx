@@ -5,8 +5,10 @@ import Captcha, { useCaptcha } from "../components/auth/Captcha";
 import { getAuthErrorMessage } from "../utils/authErrors";
 import { PASSWORD_HINT, getPasswordError } from "../utils/passwordPolicy";
 import { isUsernameAvailable, listStates } from "../services/playerService";
-import { isOldEnough } from "../config/legal";
+import { isOldEnough, latestAdultBirthDate } from "../config/legal";
 import "../styles/auth.css";
+import Spinner from "../components/common/Spinner";
+import Notice from "../components/common/Notice";
 
 function SignupPage() {
   const navigate = useNavigate();
@@ -17,7 +19,7 @@ function SignupPage() {
     lastName: "",
     username: "",
     email: "",
-    dateOfBirth: "",
+    dateOfBirth: latestAdultBirthDate(),
     stateCode: "",
     password: "",
     confirmPassword: "",
@@ -228,7 +230,7 @@ function SignupPage() {
                   value={formData.dateOfBirth}
                   onChange={handleChange}
                   autoComplete="bday"
-                  max={new Date().toISOString().slice(0, 10)}
+                  max={latestAdultBirthDate()}
                   required
                 />
               </div>
@@ -319,17 +321,9 @@ function SignupPage() {
               </span>
             </label>
 
-            {error && (
-              <div className="auth-error" role="alert">
-                {error}
-              </div>
-            )}
+            <Notice>{error}</Notice>
 
-            {message && (
-              <div className="auth-message" role="status">
-                {message}
-              </div>
-            )}
+            <Notice tone="success">{message}</Notice>
 
             <Captcha captcha={captcha} />
 
@@ -338,7 +332,11 @@ function SignupPage() {
               className="auth-primary-button"
               disabled={loading || !captcha.ready}
             >
-              {loading ? "Creating account..." : "Create Account"}
+              {loading ? (
+                <Spinner inline label="Creating account" />
+              ) : (
+                "Create Account"
+              )}
             </button>
           </form>
 

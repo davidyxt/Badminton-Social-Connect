@@ -33,12 +33,23 @@ import MyGamesPage from "./pages/MyGamesPage";
 import AuthenticatedLayout from "./layouts/AuthenticatedLayout";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 
+// If Supabase does not accept the requested redirect URL, it falls back to
+// the bare site URL, so a reset link can land on "/". Send it on to the
+// reset page instead of showing the landing page.
+function HomeRoute() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("token_hash") && params.get("type") === "recovery") {
+    return <Navigate to={`/reset-password${window.location.search}`} replace />;
+  }
+  return <LandingPage />;
+}
+
 function App() {
   return (
     <BrowserRouter>
       <Routes>
         {/* Pages WITHOUT top/bottom navigation */}
-        <Route path="/" element={<LandingPage />} />
+        <Route path="/" element={<HomeRoute />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
 
