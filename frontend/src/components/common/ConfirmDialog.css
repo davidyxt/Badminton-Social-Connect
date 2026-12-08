@@ -1,0 +1,129 @@
+/* Bottom sheet on phones, centred card on wider screens. */
+.confirm-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.confirm-backdrop {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: none;
+  background: rgba(17, 26, 46, 0.5);
+  cursor: pointer;
+}
+
+.confirm-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px 18px calc(18px + var(--safe-bottom));
+  border-radius: 22px 22px 0 0;
+  background: #ffffff;
+  box-shadow: 0 -8px 24px rgba(17, 26, 46, 0.18);
+  animation: confirm-up 0.18s ease-out;
+}
+
+.confirm-sheet h2 {
+  margin: 0;
+  color: #202536;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.confirm-message {
+  margin: 0;
+  color: #4b5262;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.confirm-warning {
+  margin: 0;
+  padding: 11px 13px;
+  border: 1px solid #f5c2c2;
+  border-radius: 12px;
+  background: #fdf3f3;
+  color: #9b1c1c;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.confirm-sheet textarea {
+  min-height: 74px;
+  padding: 10px 12px;
+  border: 1px solid #dfe3e8;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 15px;
+  resize: vertical;
+}
+
+.confirm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.confirm-cancel,
+.confirm-ok {
+  height: 48px;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.confirm-cancel {
+  border: 1px solid #dfe3e9;
+  background: #ffffff;
+  color: #4b5262;
+}
+
+.confirm-ok {
+  border: none;
+  background: #315b9e;
+  color: #ffffff;
+}
+
+.confirm-ok--danger {
+  background: #d93838;
+}
+
+.confirm-ok:disabled,
+.confirm-cancel:disabled {
+  opacity: 0.6;
+}
+
+@keyframes confirm-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@media (min-width: 600px) {
+  .confirm-layer {
+    align-items: center;
+  }
+
+  .confirm-sheet {
+    border-radius: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confirm-sheet {
+    animation: none;
+  }
+}

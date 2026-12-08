@@ -28,16 +28,28 @@ import MatchDetailsPage from "./pages/MatchDetailsPage";
 import RecordResultPage from "./pages/RecordResultPage";
 import ResultSubmittedPage from "./pages/ResultSubmittedPage";
 import ResultConfirmedPage from "./pages/ResultConfirmedPage";
+import MyGamesPage from "./pages/MyGamesPage";
 
 import AuthenticatedLayout from "./layouts/AuthenticatedLayout";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
+
+// If Supabase does not accept the requested redirect URL, it falls back to
+// the bare site URL, so a reset link can land on "/". Send it on to the
+// reset page instead of showing the landing page.
+function HomeRoute() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("token_hash") && params.get("type") === "recovery") {
+    return <Navigate to={`/reset-password${window.location.search}`} replace />;
+  }
+  return <LandingPage />;
+}
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
         {/* Pages WITHOUT top/bottom navigation */}
-        <Route path="/" element={<LandingPage />} />
+        <Route path="/" element={<HomeRoute />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
 
@@ -70,6 +82,10 @@ function App() {
             <Route path="/find" element={<FindGamesPage />} />
             <Route path="/games/:gameId" element={<GameDetailsPage />} />
             <Route
+              path="/games/:gameId/record-result"
+              element={<RecordResultPage />}
+            />
+            <Route
               path="/games/:gameId/request-confirmation"
               element={<GameRequestConfirmationPage />}
             />
@@ -88,6 +104,11 @@ function App() {
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/players/:playerId" element={<PlayerProfilePage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
+            <Route path="/my-games" element={<MyGamesPage />} />
+            <Route
+              path="/history"
+              element={<Navigate to="/my-games?tab=past" replace />}
+            />
             <Route
               path="/play-requests/:requestId"
               element={<PlayRequestPage />}

@@ -497,20 +497,7 @@
      ERROR
      ====================================================== */
   
-  .auth-error {
-    padding: 11px 13px;
-  
-    border: 1px solid #ffd2d2;
-    border-radius: 7px;
-  
-    background: #fff1f1;
-  
-    color: #b42318;
-  
-    font-size: 13px;
-  
-    line-height: 1.4;
-  }
+
   
   
   /* ======================================================
@@ -597,7 +584,7 @@
     /* Close button */
   
     .auth-close-button {
-      top: 28px;
+      top: calc(28px + var(--safe-top));
       right: 28px;
   
       width: 40px;
@@ -836,7 +823,7 @@
   
   
     .auth-close-button {
-      top: 20px;
+      top: calc(20px + var(--safe-top));
       right: 20px;
   
       width: 38px;
@@ -903,17 +890,6 @@
     cursor: not-allowed;
   }
 
-  .auth-message {
-    padding: 12px;
-
-    border-radius: 8px;
-
-    background: #ecfdf5;
-    color: #065f46;
-    font-size: 0.9rem;
-  }
-
-
   a.text-button {
     text-decoration: none;
   }
@@ -925,7 +901,6 @@
   .auth-captcha {
     min-height: 65px;
   }
-
 
   /* ======================================================
      SELECTS AND CHECKBOXES (sign-up and age gate)
@@ -949,13 +924,11 @@
     font-size: 14px;
   }
 
-
   .form-group select:focus {
     border-color: var(--bsc-blue);
 
     box-shadow: 0 0 0 3px rgba(49, 91, 143, 0.12);
   }
-
 
   .auth-checkbox {
     display: flex;
@@ -973,7 +946,6 @@
     cursor: pointer;
   }
 
-
   .auth-checkbox input {
     width: 16px;
     height: 16px;
@@ -982,7 +954,6 @@
 
     accent-color: var(--bsc-blue);
   }
-
 
   .auth-checkbox a {
     color: var(--bsc-blue);

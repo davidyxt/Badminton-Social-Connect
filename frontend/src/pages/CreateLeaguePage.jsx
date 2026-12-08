@@ -3,6 +3,8 @@ import {useNavigate} from 'react-router-dom';
 import {ArrowLeft} from 'lucide-react';
 import * as api from '../services/badmintonApi';
 import '../styles/CreateLeaguePage.css';
+import Spinner from "../components/common/Spinner";
+import Notice from "../components/common/Notice";
 function CreateLeaguePage(){
  const navigate=useNavigate();
  const [form,setForm]=useState({name:'',startDate:'',endDate:''});
@@ -26,9 +28,9 @@ function CreateLeaguePage(){
     <div className="create-league-field"><label htmlFor="leagueName">League Name</label><input id="leagueName" name="name" value={form.name} onChange={update} placeholder="e.g. UniMelb Social League" required/></div>
     <div className="create-league-two-column"><div className="create-league-field"><label htmlFor="startDate">Start Date</label><input id="startDate" type="date" name="startDate" value={form.startDate} onChange={update} required/></div>
     <div className="create-league-field"><label htmlFor="endDate">End Date</label><input id="endDate" type="date" name="endDate" min={form.startDate||undefined} value={form.endDate} onChange={update} required/></div></div>
-    <p className="field-helper-text">The current league API stores a name and date range. Rounds, formats, invitations, player limits and descriptions are not currently stored.</p>
-    {error&&<p role="alert" className="create-league-error">{error}</p>}
-   </div><div className="create-league-actions"><button className="create-league-submit-button" disabled={saving} type="submit">{saving?'Creating...':'Create League'}</button></div>
+    
+    <Notice reveal>{error}</Notice>
+   </div><div className="create-league-actions"><button className="create-league-submit-button" disabled={saving} type="submit">{saving?<Spinner inline label="Creating league"/>:'Create League'}</button></div>
   </form>
  </div>;
 }

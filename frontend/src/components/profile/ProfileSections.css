@@ -1,0 +1,470 @@
+/* Profile sections shared by Profile and Player Profile (ProfileSections.jsx). */
+
+/* HERO: matches the blue headers on Rankings and League Details. */
+
+.pp-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 18px 50px;
+  background: linear-gradient(135deg, #294b87 0%, #3b6cb4 100%);
+  color: #ffffff;
+}
+
+.pp-avatar {
+  flex-shrink: 0;
+  width: 78px;
+  height: 78px;
+  display: grid;
+  place-items: center;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: #f58220;
+  color: #ffffff;
+  font-size: 26px;
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(10, 25, 60, 0.25);
+}
+
+.pp-identity {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pp-identity h2 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.pp-chip--verified {
+  background: #e3f5e7;
+  color: #2f8a45;
+}
+
+.pp-chip--muted {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.pp-where {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* STAT TILES: four equal columns, overlapping the hero. */
+
+.pp-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: -32px 16px 0;
+  padding: 14px 4px;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(21, 34, 57, 0.1);
+}
+
+.pp-stats > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+  text-align: center;
+}
+
+.pp-stats > div + div {
+  border-left: 1px solid #edf0f4;
+}
+
+.pp-stats strong {
+  color: #202536;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.pp-stats span {
+  color: #4b5262;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.pp-stats small {
+  max-width: 100%;
+  overflow: hidden;
+  color: #8a91a1;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pp-good {
+  color: #2f8a45 !important;
+}
+
+.pp-bad {
+  color: #c53030 !important;
+}
+
+/* CONTENT */
+
+.pp-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.pp-card {
+  padding: 16px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(21, 34, 57, 0.06);
+}
+
+.pp-card h3 {
+  margin: 0;
+  color: #202536;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.pp-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pp-card-head > span {
+  color: #8a91a1;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.pp-card-head > strong {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+/* Recent form */
+
+.pp-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pp-form span {
+  flex: 1;
+  max-width: 48px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.pp-form .win {
+  background: #e9f7ec;
+  color: #2f8a45;
+}
+
+.pp-form .loss {
+  background: #fdecec;
+  color: #c53030;
+}
+
+/* Playing: icon + label stacked over the value, all left-aligned. */
+
+.pp-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.pp-row-icon {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #eef4ff;
+  color: #315b9e;
+}
+
+.pp-row > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pp-row small,
+.pp-league small {
+  color: #8a91a1;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.pp-row strong {
+  color: #202536;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.pp-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pp-slots span {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #f2f4f8;
+  color: #294b87;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pp-note {
+  margin: 12px 0 0;
+  color: #73798a;
+  font-size: 12px;
+}
+
+/* Mini League: one full-width tappable row. */
+
+.pp-league {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pp-league-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #294b87;
+  color: #f5c542;
+}
+
+.pp-league > div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pp-league strong {
+  overflow: hidden;
+  color: #202536;
+  font-size: 14px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pp-league-pos {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #fff2dd;
+  color: #e2780b;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.pp-league > svg {
+  flex-shrink: 0;
+  color: #8a91a1;
+}
+
+/* Reliability */
+
+.pp-bar {
+  height: 8px;
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e5e8ed;
+}
+
+.pp-bar > div {
+  height: 100%;
+  border-radius: inherit;
+  background: #4b9b59;
+}
+
+.pp-mini-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #edf0f4;
+}
+
+.pp-mini-stats > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.pp-mini-stats strong {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.pp-mini-stats span {
+  color: #8a91a1;
+  font-size: 11px;
+}
+
+/* About */
+
+.pp-bio {
+  margin: 10px 0 0;
+  color: #4b5262;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* Unavailable profile */
+
+.pp-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 16px;
+  padding: 32px 20px;
+  border-radius: 18px;
+  background: #ffffff;
+  color: #315b9e;
+  text-align: center;
+}
+
+.pp-empty p {
+  margin: 0;
+  color: #202536;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Usually free: the week grid sits full width under its row. */
+.pp-availability {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #fafbfd;
+}
+
+.pp-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 10px 0 0;
+  color: #4b5262;
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.pp-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #9db8e3;
+}
+
+.pp-mini-stats > div {
+  padding: 0 2px;
+  text-align: center;
+}
+
+.pp-mini-stats span {
+  line-height: 1.25;
+}
+
+.pp-footnote {
+  margin: 10px 0 0;
+  color: #8a91a1;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.pp-subtitle {
+  margin-top: -4px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Extra badge tones and the optional heading row. */
+.pp-chip--good {
+  background: #e3f5e7;
+  color: #2f8a45;
+}
+
+.pp-chip--warn {
+  background: #fff2dd;
+  color: #c2620a;
+}
+
+.pp-hero--with-top {
+  flex-wrap: wrap;
+  row-gap: 14px;
+}
+
+.pp-hero-top {
+  flex-basis: 100%;
+}
+
+.pp-up {
+  color: #2f8a45 !important;
+}
+
+.pp-down {
+  color: #c53030 !important;
+}

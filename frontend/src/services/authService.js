@@ -127,31 +127,5 @@ export const signOut = async () => {
   if (error) throw error;
 };
 
-// Auth users with email verification need registration after their first session.
-// This RPC is explicitly defined in the API; it enforces the minimum age.
-export const completePlayerRegistration = async () => {
-  const {
-    data: { user },
-    error: userError,
-  } = await supabase.auth.getUser();
-  if (userError) throw userError;
-  if (!user) return false;
-  const { data: existing, error: lookupError } = await supabase
-    .from("player")
-    .select("playerId")
-    .eq("playerId", user.id)
-    .maybeSingle();
-  if (lookupError) throw lookupError;
-  if (existing) return true;
-  const m = user.user_metadata || {};
-  if (!m.display_name || !m.self_rating_band || !m.date_of_birth || !m.playing_state)
-    return false;
-  const { error } = await supabase.rpc("register_player", {
-    displayName: m.display_name,
-    selfRatingBand: m.self_rating_band,
-    dateOfBirth: m.date_of_birth,
-    state: m.playing_state,
-  });
-  if (error) throw error;
-  return true;
-};
+// Registration status lives in AuthContext (playerService.getMyPlayer) and
+// the 18+ age gate is completed on /complete-registration; see ProtectedRoute.

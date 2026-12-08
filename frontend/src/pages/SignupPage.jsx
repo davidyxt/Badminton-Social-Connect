@@ -1,16 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import {
-  signUp,
-  signInWithGoogle,
-  completePlayerRegistration,
-} from "../services/authService";
+import { signUp, signInWithGoogle } from "../services/authService";
 import Captcha, { useCaptcha } from "../components/auth/Captcha";
 import { getAuthErrorMessage } from "../utils/authErrors";
 import { PASSWORD_HINT, getPasswordError } from "../utils/passwordPolicy";
 import { isUsernameAvailable, listStates } from "../services/playerService";
-import { isOldEnough } from "../config/legal";
+import { isOldEnough, latestAdultBirthDate } from "../config/legal";
 import "../styles/auth.css";
+import Spinner from "../components/common/Spinner";
+import Notice from "../components/common/Notice";
 
 function SignupPage() {
   const navigate = useNavigate();
@@ -21,7 +19,7 @@ function SignupPage() {
     lastName: "",
     username: "",
     email: "",
-    dateOfBirth: "",
+    dateOfBirth: latestAdultBirthDate(),
     stateCode: "",
     password: "",
     confirmPassword: "",
@@ -79,7 +77,7 @@ function SignupPage() {
       // again when the account is created.
       if (!(await isUsernameAvailable(formData.username.trim()))) {
         setError(
-          "That username is taken or not allowed. Use 3-20 letters, numbers, _ or ."
+          "That username is taken or not allowed. Use 3-20 letters, numbers, _ or .",
         );
         return;
       }
@@ -96,12 +94,12 @@ function SignupPage() {
       });
 
       if (session) {
-        await completePlayerRegistration();
+        // The sign-up trigger already ran the age gate from the form data.
         navigate("/dashboard");
       } else {
         // Email verification is on: no session until the link is clicked.
         setMessage(
-          "Check your email and click the verification link, then log in to continue."
+          "Check your email and click the verification link, then log in to continue.",
         );
       }
     } catch (err) {
@@ -232,7 +230,7 @@ function SignupPage() {
                   value={formData.dateOfBirth}
                   onChange={handleChange}
                   autoComplete="bday"
-                  max={new Date().toISOString().slice(0, 10)}
+                  max={latestAdultBirthDate()}
                   required
                 />
               </div>
@@ -311,22 +309,21 @@ function SignupPage() {
                 required
               />
               <span>
-                I accept the <a href="/terms" target="_blank">terms of use</a>{" "}
-                and the <a href="/privacy" target="_blank">privacy notice</a>.
+                I accept the{" "}
+                <a href="/terms" target="_blank">
+                  terms of use
+                </a>{" "}
+                and the{" "}
+                <a href="/privacy" target="_blank">
+                  privacy notice
+                </a>
+                .
               </span>
             </label>
 
-            {error && (
-              <div className="auth-error" role="alert">
-                {error}
-              </div>
-            )}
+            <Notice>{error}</Notice>
 
-            {message && (
-              <div className="auth-message" role="status">
-                {message}
-              </div>
-            )}
+            <Notice tone="success">{message}</Notice>
 
             <Captcha captcha={captcha} />
 
@@ -335,7 +332,11 @@ function SignupPage() {
               className="auth-primary-button"
               disabled={loading || !captcha.ready}
             >
-              {loading ? "Creating account..." : "Create Account"}
+              {loading ? (
+                <Spinner inline label="Creating account" />
+              ) : (
+                "Create Account"
+              )}
             </button>
           </form>
 

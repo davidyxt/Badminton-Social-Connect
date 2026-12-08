@@ -4,6 +4,8 @@ import { requestPasswordReset } from "../services/authService";
 import Captcha, { useCaptcha } from "../components/auth/Captcha";
 import { getAuthErrorMessage } from "../utils/authErrors";
 import "../styles/auth.css";
+import Spinner from "../components/common/Spinner";
+import Notice from "../components/common/Notice";
 
 function ForgotPasswordPage() {
   const [searchParams] = useSearchParams();
@@ -26,7 +28,7 @@ function ForgotPasswordPage() {
 
       // Same message whether or not the account exists.
       setMessage(
-        `If an account exists for ${email}, we've sent a link to reset your password. Check your inbox.`
+        `If an account exists for ${email}, we've sent a link to reset your password. Check your inbox.`,
       );
     } catch (err) {
       setError(getAuthErrorMessage(err, "Unable to send the reset email."));
@@ -38,18 +40,12 @@ function ForgotPasswordPage() {
 
   return (
     <div className="auth-page">
-
-    <Link
-        to="/"
-        className="auth-close-button"
-        aria-label="Back to main menu"
-        >
+      <Link to="/" className="auth-close-button" aria-label="Back to main menu">
         ×
-    </Link>
+      </Link>
 
       <div className="auth-brand-panel">
         <div className="auth-brand-content">
-
           <h1>Badminton Social Connect</h1>
 
           <p>
@@ -88,17 +84,9 @@ function ForgotPasswordPage() {
               />
             </div>
 
-            {message && (
-              <div className="auth-message" role="status">
-                {message}
-              </div>
-            )}
+            <Notice tone="success">{message}</Notice>
 
-            {error && (
-              <div className="auth-error" role="alert">
-                {error}
-              </div>
-            )}
+            <Notice>{error}</Notice>
 
             <Captcha captcha={captcha} />
 
@@ -107,7 +95,7 @@ function ForgotPasswordPage() {
               className="auth-primary-button"
               disabled={loading || !captcha.ready}
             >
-              {loading ? "Sending..." : "Send Reset Link"}
+              {loading ? <Spinner inline label="Sending" /> : "Send Reset Link"}
             </button>
           </form>
 

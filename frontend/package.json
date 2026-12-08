@@ -12,12 +12,15 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.1.1",
+    "prettier": "3.10.2",
     "vite": "^8.3.0"
   },
   "scripts": {
     "dev": "vite",
     "dev:hosted": "vite --mode hosted",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "format": "prettier --write src tests",
+    "format:check": "prettier --check src tests"
   }
 }

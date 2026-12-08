@@ -8,7 +8,8 @@
 
   width: 100%;
   max-width: 480px;
-  height: 78px;
+  height: var(--bottom-nav-h);
+  padding-bottom: var(--safe-bottom);
 
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -27,7 +28,7 @@
   align-items: center;
   justify-content: center;
 
-  gap: 5px;
+  gap: 3px;
 
   color: #202536;
 
@@ -41,8 +42,11 @@
     transform 0.15s ease;
 }
 
-.bottom-nav-item:hover {
-  color: #315b9e;
+/* Only on devices that really hover: on phones a tap leaves :hover stuck. */
+@media (hover: hover) {
+  .bottom-nav-item:hover {
+    color: #315b9e;
+  }
 }
 
 .bottom-nav-item.active {
@@ -50,8 +54,8 @@
 }
 
 .bottom-nav-icon {
-  width: 27px;
-  height: 27px;
+  width: 24px;
+  height: 24px;
 
   flex-shrink: 0;
 }

@@ -4,8 +4,8 @@
     min-height: 100dvh;
   
     margin: 0 auto;
-    padding-top: 62px;
-    padding-bottom: 78px;
+    padding-top: var(--top-bar-h);
+    padding-bottom: var(--bottom-nav-h);
   
     background: #f5f6f8;
     color: #202536;
@@ -343,3 +343,4 @@
       grid-template-columns: 1fr;
     }
   }
+

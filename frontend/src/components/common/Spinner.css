@@ -1,0 +1,61 @@
+.spinner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 48px 0;
+  color: #315b9e;
+}
+
+.spinner--full-screen {
+  min-height: 100dvh;
+  padding: 0;
+}
+
+/* In a button: text-sized and in the button's own text colour. */
+.spinner--inline {
+  display: inline-flex;
+  width: auto;
+  padding: 0;
+  color: inherit;
+  vertical-align: middle;
+}
+
+.spinner-circle {
+  width: 34px;
+  height: 34px;
+  border: 3px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spinner-turn 0.8s linear infinite;
+}
+
+.spinner--inline .spinner-circle {
+  width: 1.15em;
+  height: 1.15em;
+  border-width: 2px;
+  border-color: color-mix(in srgb, currentColor 35%, transparent);
+  border-top-color: currentColor;
+}
+
+/* Read by screen readers only. */
+.spinner-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@keyframes spinner-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner-circle {
+    animation-duration: 2s;
+  }
+}

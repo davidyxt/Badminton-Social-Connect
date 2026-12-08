@@ -1,4 +1,5 @@
 import {
+    Navigate,
     useLocation,
     useNavigate,
     useParams,
@@ -11,6 +12,7 @@ import {
   
   import ConfirmationPage from "../components/common/ConfirmationPage";
   
+  import { hostName } from "../utils/text";
   import "../styles/GameRequestConfirmationPage.css";
   
   
@@ -24,7 +26,8 @@ import {
   
     const passedPlayer = location.state?.player;
     const confirmed = location.state?.confirmed === true;
-    if (!confirmed) return <div className="request-confirmation-page"><p>No successfully sent request was found for this page.</p><button type="button" onClick={() => navigate(`/games/${gameId}`)}>View game</button></div>;
+    // Opened without a just-sent request (refresh, shared link): show the game.
+    if (!confirmed) return <Navigate to={`/games/${gameId}`} replace />;
   
   
     const player =
@@ -50,7 +53,7 @@ import {
         description={
           <>
             Your game request has been sent to{" "}
-            <strong>{player.name}</strong>.
+            <strong>{hostName(player)}</strong>.
             You'll be notified when they respond.
           </>
         }
@@ -90,7 +93,7 @@ import {
           <div className="request-player-info">
   
             <strong>
-              {player.name}
+              {hostName(player)}
             </strong>
   
             <span>

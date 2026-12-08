@@ -4,11 +4,12 @@ import {
   signIn,
   signInWithGoogle,
   resendVerificationEmail,
-  completePlayerRegistration,
 } from "../services/authService";
 import Captcha, { useCaptcha } from "../components/auth/Captcha";
 import { getAuthErrorMessage } from "../utils/authErrors";
 import "../styles/auth.css";
+import Spinner from "../components/common/Spinner";
+import Notice from "../components/common/Notice";
 
 function LoginPage() {
   const navigate = useNavigate();
@@ -59,8 +60,9 @@ function LoginPage() {
 
     try {
       await signIn(formData.email, formData.password, captcha.token);
-      await completePlayerRegistration();
 
+      // ProtectedRoute sends players who have not passed the 18+ age gate
+      // to /complete-registration once AuthContext has loaded their status.
       navigate("/dashboard");
     } catch (err) {
       if (err.code === "email_not_confirmed") {
@@ -75,7 +77,6 @@ function LoginPage() {
     }
   };
 
-
   const handleResend = async () => {
     setError("");
     setLoading(true);
@@ -87,7 +88,7 @@ function LoginPage() {
       setMessage("Verification email sent. Check your inbox.");
     } catch (err) {
       setError(
-        getAuthErrorMessage(err, "Unable to resend the verification email.")
+        getAuthErrorMessage(err, "Unable to resend the verification email."),
       );
     } finally {
       captcha.reset();
@@ -109,18 +110,12 @@ function LoginPage() {
 
   return (
     <div className="auth-page">
-
-    <Link
-        to="/"
-        className="auth-close-button"
-        aria-label="Back to main menu"
-        >
+      <Link to="/" className="auth-close-button" aria-label="Back to main menu">
         ×
-    </Link>
+      </Link>
 
       <div className="auth-brand-panel">
         <div className="auth-brand-content">
-
           <h1>Badminton Social Connect</h1>
 
           <p>
@@ -137,9 +132,7 @@ function LoginPage() {
 
             <h2>Log in to your account</h2>
 
-            <p>
-              Enter your details below to continue.
-            </p>
+            <p>Enter your details below to continue.</p>
           </div>
 
           <form onSubmit={handleSubmit} className="auth-form">
@@ -186,14 +179,10 @@ function LoginPage() {
               />
             </div>
 
-            {message && (
-              <div className="auth-message" role="status">
-                {message}
-              </div>
-            )}
+            <Notice tone="success">{message}</Notice>
 
             {error && (
-              <div className="auth-error" role="alert">
+              <Notice>
                 {error}
 
                 {needsVerification && (
@@ -209,7 +198,7 @@ function LoginPage() {
                     </button>
                   </>
                 )}
-              </div>
+              </Notice>
             )}
 
             <Captcha captcha={captcha} />
@@ -219,7 +208,7 @@ function LoginPage() {
               className="auth-primary-button"
               disabled={loading || !captcha.ready}
             >
-              {loading ? "Logging in..." : "Log In"}
+              {loading ? <Spinner inline label="Logging in" /> : "Log In"}
             </button>
           </form>
 
@@ -237,8 +226,7 @@ function LoginPage() {
           </button>
 
           <div className="auth-footer-text">
-            Don't have an account?{" "}
-            <Link to="/signup">Create an account</Link>
+            Don't have an account? <Link to="/signup">Create an account</Link>
           </div>
         </div>
       </div>

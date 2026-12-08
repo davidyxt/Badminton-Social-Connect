@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Placeholder app icon. Content stays inside the maskable safe zone. -->
+  <rect width="512" height="512" fill="#2e4d84"/>
+  <g transform="rotate(-35 256 256)">
+    <path d="M196 140 L316 140 L286 330 L226 330 Z" fill="#ffffff"/>
+    <path d="M236 140 L246 330 M276 140 L266 330 M206 205 H306 M216 270 H296" stroke="#2e4d84" stroke-width="8" fill="none"/>
+    <path d="M220 330 H292 V348 A36 36 0 0 1 220 348 Z" fill="#f98b1f"/>
+  </g>
+</svg>

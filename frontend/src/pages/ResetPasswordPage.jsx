@@ -8,6 +8,8 @@ import {
 import { getAuthErrorMessage } from "../utils/authErrors";
 import { PASSWORD_HINT, getPasswordError } from "../utils/passwordPolicy";
 import "../styles/auth.css";
+import Spinner from "../components/common/Spinner";
+import Notice from "../components/common/Notice";
 
 // Landing page for the reset email link (/reset-password?token_hash=...&type=recovery).
 // Verifies the link, lets the user choose a new password, then signs them out
@@ -48,7 +50,10 @@ function ResetPasswordPage() {
       .then(() => setStatus("ready"))
       .catch((err) => {
         setLinkError(
-          getAuthErrorMessage(err, "This reset link is invalid or has expired.")
+          getAuthErrorMessage(
+            err,
+            "This reset link is invalid or has expired.",
+          ),
         );
         setStatus("invalid");
       });
@@ -95,18 +100,12 @@ function ResetPasswordPage() {
 
   return (
     <div className="auth-page">
-
-    <Link
-        to="/"
-        className="auth-close-button"
-        aria-label="Back to main menu"
-        >
+      <Link to="/" className="auth-close-button" aria-label="Back to main menu">
         ×
-    </Link>
+      </Link>
 
       <div className="auth-brand-panel">
         <div className="auth-brand-content">
-
           <h1>Badminton Social Connect</h1>
 
           <p>
@@ -128,9 +127,7 @@ function ResetPasswordPage() {
 
           {status === "invalid" && (
             <>
-              <div className="auth-error" role="alert">
-                {linkError}
-              </div>
+              <Notice>{linkError}</Notice>
 
               <div className="auth-footer-text">
                 <Link to="/forgot-password">Request a new link</Link>
@@ -154,15 +151,11 @@ function ResetPasswordPage() {
                   required
                 />
 
-                <span className="form-hint">
-                  {PASSWORD_HINT}
-                </span>
+                <span className="form-hint">{PASSWORD_HINT}</span>
               </div>
 
               <div className="form-group">
-                <label htmlFor="confirmPassword">
-                  Confirm new password
-                </label>
+                <label htmlFor="confirmPassword">Confirm new password</label>
 
                 <input
                   id="confirmPassword"
@@ -176,18 +169,18 @@ function ResetPasswordPage() {
                 />
               </div>
 
-              {error && (
-                <div className="auth-error" role="alert">
-                  {error}
-                </div>
-              )}
+              <Notice>{error}</Notice>
 
               <button
                 type="submit"
                 className="auth-primary-button"
                 disabled={loading}
               >
-                {loading ? "Updating..." : "Update Password"}
+                {loading ? (
+                  <Spinner inline label="Updating" />
+                ) : (
+                  "Update Password"
+                )}
               </button>
             </form>
           )}

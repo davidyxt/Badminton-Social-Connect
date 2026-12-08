@@ -20,7 +20,10 @@
   
     z-index: 100;
   
-    height: 66px;
+    height: calc(66px + var(--safe-top));
+
+    /* Full screen, the status bar sits on this strip (white text). */
+    border-top: var(--safe-top) solid #294b87;
   
     display: grid;
     grid-template-columns: 40px 1fr 40px;
@@ -210,20 +213,7 @@
   
   /* ERROR */
   
-  .post-game-error {
-    margin-top: 18px;
-  
-    padding: 12px 14px;
-  
-    border: 1px solid #ffd2d2;
-    border-radius: 10px;
-  
-    background: #fff1f1;
-  
-    color: #b42318;
-  
-    font-size: 12px;
-  }
+
   
   
   /* SUBMIT AREA */
@@ -237,7 +227,7 @@
     padding:
       16px
       18px
-      calc(16px + env(safe-area-inset-bottom));
+      calc(16px + var(--safe-bottom));
   
     background: rgba(255, 255, 255, 0.97);
   
@@ -294,3 +284,82 @@
       padding-right: 14px;
     }
   }
+/*
+  The submit bar belongs at the bottom of the screen. Sticky only kicks in
+  when the page is taller than the screen, so on a short form the page
+  fills the screen height and the bar is pushed to the bottom; on a long
+  one (or with the keyboard open) it still sticks while scrolling.
+*/
+.post-game-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.post-game-form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.post-game-submit-area {
+  margin-top: auto;
+}
+
+/* WHO CAN JOIN: two stacked choice cards. */
+.post-game-visibility {
+  display: grid;
+  gap: 8px;
+}
+
+.post-game-visibility-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid #e4e7ec;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #73798a;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.post-game-visibility-option span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.post-game-visibility-option strong {
+  color: #202536;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.post-game-visibility-option small {
+  font-size: 12px;
+}
+
+.post-game-visibility-option.selected {
+  border-color: #315b9e;
+  background: #eef4ff;
+  color: #315b9e;
+}
+
+.post-game-optional {
+  color: #9aa1af;
+  font-weight: 600;
+  text-transform: none;
+}
+
+.post-game-hint {
+  margin: -4px 0 10px;
+  color: #73798a;
+  font-size: 12px;
+}
+
+.post-game-notice {
+  margin-top: 18px;
+}

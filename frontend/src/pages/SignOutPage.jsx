@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { signOut } from "../services/authService";
+import Spinner from "../components/common/Spinner";
 
 // Visiting /signout ends the session and returns the user to the home (landing) page.
 function SignOutPage() {
@@ -22,7 +23,7 @@ function SignOutPage() {
       });
   }, [navigate]);
 
-  return <p style={{ padding: 24 }}>Signing you out...</p>;
+  return <Spinner fullScreen label="Signing you out" />;
 }
 
 export default SignOutPage;
