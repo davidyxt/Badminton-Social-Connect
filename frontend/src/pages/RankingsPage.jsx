@@ -1,7 +1,19 @@
 import { useEffect, useState } from "react";
-import { Trophy, MapPin, TrendingUp, Clock3, Info } from "lucide-react";
+import {
+  CheckCircle2,
+  Clock3,
+  Info,
+  MapPin,
+  TrendingUp,
+  Trophy,
+  Users,
+} from "lucide-react";
 import * as api from "../services/badmintonApi";
 import "../styles/RankingsPage.css";
+import Spinner from "../components/common/Spinner";
+import { handle } from "../utils/text";
+import { ProfileHero, StatTiles } from "../components/profile/ProfileSections";
+import Notice from "../components/common/Notice";
 
 const displayBand = (value) =>
   value
@@ -118,6 +130,73 @@ function RatingChart({ points = [] }) {
   );
 }
 
+// Placement: both goals must be met (and the rating settled) before a
+// player gets a grade and a place on the leaderboards.
+function PlacementGoal({ icon: Icon, label, value, target }) {
+  const done = value >= target;
+  const left = Math.max(0, target - value);
+  return (
+    <div className={`placement-goal${done ? " done" : ""}`}>
+      <div className="placement-goal-top">
+        <span className="placement-goal-icon">
+          {done ? <CheckCircle2 size={18} /> : <Icon size={18} />}
+        </span>
+        <span className="placement-goal-tag">
+          {done ? "Done" : `${left} to go`}
+        </span>
+      </div>
+      <strong className="placement-goal-value">
+        {Math.min(value, target)}
+        <small>/{target}</small>
+      </strong>
+      <span className="placement-goal-label">{label}</span>
+      <div className="placement-goal-bar" aria-hidden="true">
+        <div style={{ width: `${Math.min(100, (value / target) * 100)}%` }} />
+      </div>
+    </div>
+  );
+}
+
+function PlacementCard({ placement = {}, rd }) {
+  const played = placement.played ?? 0;
+  const required = placement.required ?? 10;
+  const opponents = placement.opponents ?? 0;
+  const opponentsRequired = placement.opponentsRequired ?? 5;
+  const done =
+    (played >= required ? 1 : 0) + (opponents >= opponentsRequired ? 1 : 0);
+  return (
+    <section
+      className="ranking-card placement-card"
+      aria-label="Placement progress"
+    >
+      <div className="placement-head">
+        <h2>Placement</h2>
+        <p>Complete both to get your grade and rankings.</p>
+      </div>
+      <div className="placement-goals">
+        <PlacementGoal
+          icon={Trophy}
+          label="Trusted matches"
+          value={played}
+          target={required}
+        />
+        <PlacementGoal
+          icon={Users}
+          label="Different opponents"
+          value={opponents}
+          target={opponentsRequired}
+        />
+      </div>
+      {done === 2 && rd > 160 && (
+        <p className="placement-note">
+          Almost there. Your rating is still settling: a couple more matches
+          will confirm it.
+        </p>
+      )}
+    </section>
+  );
+}
+
 function RankingsPage() {
   const [me, setMe] = useState(null),
     [player, setPlayer] = useState(null),
@@ -190,6 +269,8 @@ function RankingsPage() {
   }, [scope, me]);
 
   const name = player?.username || player?.displayName || "Your ranking";
+  // You see your own first name; other players only ever see your handle.
+  const firstName = player?.firstName?.trim();
   const established = summary?.status === "Established";
   const delta = summary?.change30Days;
   const changeText =
@@ -224,7 +305,16 @@ function RankingsPage() {
         </div>
         <div className="leaderboard-player">
           <strong>
-            {row.name || "Player"}
+            {(row.isMe || row.id === me) && firstName ? (
+              <>
+                {firstName}{" "}
+                <span className="leaderboard-handle">{handle(row.name)}</span>
+              </>
+            ) : row.name ? (
+              handle(row.name)
+            ) : (
+              "Player"
+            )}
             {row.isMe || row.id === me ? " (You)" : ""}
           </strong>
           <span>
@@ -245,109 +335,75 @@ function RankingsPage() {
 
   return (
     <div className="rankings-page">
-      <section className="ranking-hero">
-        <div className="ranking-hero-heading">
-          <h1>RANKING</h1>
-          <span>Singles</span>
-        </div>
-        <div className="ranking-user-card">
-          <div className="ranking-user-top">
-            <div className="ranking-avatar">{initials(name)}</div>
-            <div className="ranking-user-info">
-              <strong>{name}</strong>
-              <span>
-                {summary?.grade
-                  ? `Grade ${summary.grade}`
-                  : displayBand(player?.selfRatingBand)}
-              </span>
-            </div>
-            {summary?.status && (
-              <span
-                className={`ranking-status ${established ? "established" : "provisional"}`}
-              >
-                {summary.status}
-              </span>
-            )}
+      <ProfileHero
+        top={
+          <div className="ranking-hero-heading">
+            <h1>RANKING</h1>
+            <span>Singles</span>
           </div>
-          <div className="ranking-user-stats">
-            <div className="ranking-stat">
-              <strong>{summary?.rating ?? "\u2013"}</strong>
-              <span>
-                {summary?.isStartingRating
-                  ? "Starting rating"
-                  : "Singles rating"}
-              </span>
-            </div>
-            <div className="ranking-stat">
-              <strong
-                className={
-                  delta > 0 ? "rating-up" : delta < 0 ? "rating-down" : ""
-                }
-              >
-                {changeText}
-              </strong>
-              <span>30-day change</span>
-            </div>
-            <div className="ranking-stat">
-              <strong>
-                {summary?.stateRank ?? "\u2013"}
-                {summary?.stateTotal ? (
-                  <small>/{summary.stateTotal}</small>
-                ) : null}
-              </strong>
-              <span>{location} rank</span>
-            </div>
-            <div className="ranking-stat">
-              <strong>
-                {summary?.nearbyRank ?? "\u2013"}
-                {summary?.nearbyTotal ? (
-                  <small>/{summary.nearbyTotal}</small>
-                ) : null}
-              </strong>
-              <span>Nearby rank</span>
-            </div>
-          </div>
-          {summary && !established && (
-            <div className="ranking-placement">
-              <div className="ranking-placement-heading">
-                <strong>Placement progress</strong>
-                <span>
-                  {summary.placement?.played ?? 0}/
-                  {summary.placement?.required ?? 10} trusted matches
-                </span>
-              </div>
-              <progress
-                value={Math.min(
-                  summary.placement?.played ?? 0,
-                  summary.placement?.required ?? 10,
-                )}
-                max={summary.placement?.required ?? 10}
-              />
-              <p>
-                {summary.placement?.opponents ?? 0}/
-                {summary.placement?.opponentsRequired ?? 5} different opponents
-                &#xB7; Your grade and geographic ranks appear once established.
-              </p>
-            </div>
-          )}
-          {displayDate(summary?.ratingsUpdatedAt) && (
-            <p className="ranking-updated">
-              <Clock3 size={13} /> Ratings updated{" "}
-              {displayDate(summary.ratingsUpdatedAt)}
-            </p>
-          )}
-        </div>
-      </section>
+        }
+        initials={initials(firstName || name)}
+        title={firstName || handle(name)}
+        subtitle={firstName && player?.username ? handle(player.username) : ""}
+        chips={[
+          {
+            label: summary?.grade
+              ? `Grade ${summary.grade}`
+              : displayBand(player?.selfRatingBand),
+          },
+          summary?.status && {
+            label: summary.status,
+            tone: established ? "good" : "warn",
+          },
+        ]}
+        where={[summary?.suburb, summary?.state].filter(Boolean).join(", ")}
+      />
+      <StatTiles
+        label="Your ranking"
+        items={[
+          {
+            label: summary?.isStartingRating ? "Starting" : "Rating",
+            value: summary?.rating,
+            sub: "Singles",
+          },
+          {
+            label: "Last 30 days",
+            value: delta == null ? null : changeText,
+            sub: "Change",
+            tone: delta > 0 ? "up" : delta < 0 ? "down" : undefined,
+          },
+          {
+            label: `${location} rank`,
+            value: summary?.stateRank ? `#${summary.stateRank}` : null,
+            sub: summary?.stateTotal
+              ? `of ${summary.stateTotal}`
+              : "After placement",
+          },
+          {
+            label: "Nearby rank",
+            value: summary?.nearbyRank ? `#${summary.nearbyRank}` : null,
+            sub: summary?.nearbyTotal
+              ? `of ${summary.nearbyTotal}`
+              : "After placement",
+          },
+        ]}
+      />
 
       <main className="rankings-content">
-        {error && (
-          <p className="ranking-error" role="alert">
-            {error}
-          </p>
-        )}
-        {loading && <p className="ranking-loading">Loading rankings...</p>}
+        <Notice>{error}</Notice>
+        {loading && <Spinner label="Loading rankings" />}
         {!loading && !error && (
           <>
+            {displayDate(summary?.ratingsUpdatedAt) && (
+              <p className="ranking-updated ranking-updated--top">
+                <Clock3 size={13} /> Ratings updated{" "}
+                {displayDate(summary.ratingsUpdatedAt)}
+              </p>
+            )}
+
+            {summary && !established && (
+              <PlacementCard placement={summary.placement} rd={summary.rd} />
+            )}
             <section className="ranking-card">
               <div className="ranking-card-header">
                 <h2>
@@ -395,13 +451,9 @@ function RankingsPage() {
                   : `Top established singles players near ${leaderboard?.suburb || nearby}.`}{" "}
                 Rankings update after the nightly rating run.
               </p>
-              {leaderboardError && (
-                <p className="ranking-error" role="alert">
-                  {leaderboardError}
-                </p>
-              )}
+              <Notice>{leaderboardError}</Notice>
               {leaderboardLoading ? (
-                <p className="ranking-loading">Loading leaderboard...</p>
+                <Spinner label="Loading leaderboard" />
               ) : (
                 !leaderboardError && (
                   <div className="leaderboard-card">

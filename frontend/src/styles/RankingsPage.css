@@ -355,7 +355,7 @@
   box-shadow: 0 3px 10px rgba(21, 34, 57, 0.07);
 }
 .leaderboard-list {
-  padding: 0 14px;
+  padding: 0;
 }
 .leaderboard-row {
   min-height: 69px;
@@ -363,6 +363,7 @@
   grid-template-columns: 25px 38px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
+  padding: 0 16px;
   border-bottom: 1px solid #e9edf2;
 }
 .leaderboard-list > .leaderboard-row:last-child {
@@ -450,6 +451,7 @@
 }
 .current-user-row {
   background: #edf3fe;
+  box-shadow: inset 4px 0 0 #315b9e;
 }
 .current-user-row .leaderboard-position,
 .current-user-row .leaderboard-player strong {
@@ -467,6 +469,7 @@
   color: #667c9e;
 }
 .leaderboard-own-position .leaderboard-row {
+  padding: 0;
   border-bottom: none;
 }
 .leaderboard-footer {
@@ -504,16 +507,7 @@
   max-width: 245px;
   line-height: 1.5;
 }
-.ranking-error {
-  padding: 12px 14px;
-  border: 1px solid #f2c4c4;
-  border-radius: 12px;
-  background: #fff1f1;
-  color: #a32a2a;
-  font-size: 12px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
+
 .ranking-loading {
   margin: 0;
   color: #73798a;
@@ -553,4 +547,216 @@
     margin: 3px 0 0;
     text-align: right;
   }
+}
+
+/*
+  Stat labels are centred in a flex column, so without a width limit a
+  long one ("30-day change") overflowed its quarter and ran into the
+  divider. Keep a little space from the dividers and let labels wrap.
+*/
+.ranking-stat {
+  padding: 0 4px;
+}
+.ranking-stat > span {
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+/* Your own first name, with your handle beside or under it. */
+/* The handle is plain text, not a pill like the grade under it. */
+.ranking-user-info > span.ranking-handle {
+  margin-top: -3px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #73798a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.leaderboard-handle {
+  color: #73798a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Placement progress and the last update, under the stat tiles. */
+.ranking-status-card .ranking-placement {
+  margin-top: 0;
+}
+
+.ranking-status-card .ranking-updated {
+  margin: 12px 0 0;
+}
+
+.ranking-status-card .ranking-updated:first-child {
+  margin-top: 0;
+}
+
+/* Established players: only the update line, so no card around it. */
+.ranking-status-card:has(> .ranking-updated:only-child) {
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* "Ratings updated": plain text right under the stat tiles. */
+.ranking-updated--top {
+  margin: 0 4px;
+}
+
+/* ======================================================
+   PLACEMENT: two goals, each with its own count and bar
+   ====================================================== */
+
+.placement-card {
+  padding: 16px;
+}
+
+.placement-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.placement-head h2 {
+  margin: 0;
+  color: #202536;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.placement-head p {
+  margin: 3px 0 0;
+  color: #73798a;
+  font-size: 12px;
+}
+
+.placement-count {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #fff2dd;
+  color: #c2620a;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.placement-count.done {
+  background: #e3f5e7;
+  color: #2f8a45;
+}
+
+.placement-goals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.placement-goal {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1.5px solid #dfe8f6;
+  border-radius: 14px;
+  background: #f6f9ff;
+}
+
+.placement-goal.done {
+  border-color: #b9e2c3;
+  background: #f1faf3;
+}
+
+.placement-goal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.placement-goal-icon {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #315b9e;
+}
+
+.placement-goal.done .placement-goal-icon {
+  color: #2f8a45;
+}
+
+.placement-goal-tag {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #4b5262;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.placement-goal.done .placement-goal-tag {
+  color: #2f8a45;
+}
+
+.placement-goal-value {
+  color: #202536;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.placement-goal-value small {
+  color: #8a91a1;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.placement-goal-label {
+  color: #4b5262;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.placement-goal-bar {
+  height: 7px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #dfe5ef;
+}
+
+.placement-goal-bar > div {
+  height: 100%;
+  border-radius: inherit;
+  background: #315b9e;
+}
+
+.placement-goal.done .placement-goal-bar > div {
+  background: #2f8a45;
+}
+
+.placement-note {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff7eb;
+  color: #8a5a12;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* Heading with its description underneath. */
+.placement-head {
+  display: block;
+}
+
+.placement-head p {
+  margin: 4px 0 0;
 }

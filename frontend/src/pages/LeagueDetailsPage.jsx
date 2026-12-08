@@ -1,8 +1,30 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Trophy, UserRound } from "lucide-react";
+import {
+  ArrowLeft,
+  CalendarDays,
+  MapPin,
+  Trophy,
+  Users,
+} from "lucide-react";
 import * as api from "../services/badmintonApi";
+import { handle } from "../utils/text";
 import "../styles/LeagueDetailsPage.css";
+import Spinner from "../components/common/Spinner";
+import Notice from "../components/common/Notice";
+
+const statusLabel = (value) =>
+  value
+    ? String(value).charAt(0).toUpperCase() +
+      String(value).slice(1).replaceAll("_", " ")
+    : "Unknown";
+const dateText = (value) =>
+  value
+    ? new Date(value).toLocaleDateString("en-AU", {
+        day: "numeric",
+        month: "short",
+      })
+    : "TBC";
 function LeagueDetailsPage() {
   const navigate = useNavigate();
   const { leagueId } = useParams();
@@ -15,17 +37,20 @@ function LeagueDetailsPage() {
     [busy, setBusy] = useState(false),
     [loading, setLoading] = useState(true);
   const load = async () => {
-    const [userId, row, table, games, people] = await Promise.all([
+    const [userId, row, table, games, people, me] = await Promise.all([
       api.getCurrentUserId(),
       api.getLeague(leagueId),
       api.getStandings(leagueId),
       api.getLeagueMatches(leagueId),
       api.listPlayers(),
+      // Search leaves out the caller, so their own name comes from here.
+      api.getMyProfile().catch(() => null),
     ]);
     if (!row) throw new Error("League not found.");
     const names = Object.fromEntries(
       people.map((p) => [p.playerId, p.displayName]),
     );
+    if (userId && me) names[userId] = me.username || me.name || "You";
     setId(userId);
     setLeague(api.mapLeague(row));
     setStandings(
@@ -50,6 +75,7 @@ function LeagueDetailsPage() {
   }, [leagueId]);
   const joined =
     standings.some((s) => s.playerId === id) || league?.organiserId === id;
+  const me = standings.find((s) => s.playerId === id);
   const join = async () => {
     setError("");
     setBusy(true);
@@ -75,24 +101,39 @@ function LeagueDetailsPage() {
         </button>
         <h1>League Details</h1>
       </header>
-      {error && <p role="alert">{error}</p>}
-      {loading && <p>Loading league...</p>}
+      <Notice inset>{error}</Notice>
+      {loading && <Spinner label="Loading league" />}
       {league && (
         <>
           <section className="league-details-hero">
-            <Trophy size={30} />
-            <h2>{league.name}</h2>
-            <p>Status: {league.availability}</p>
-            <p>
-              {league.startDate
-                ? new Date(league.startDate).toLocaleDateString("en-AU")
-                : "TBC"}{" "}
-              &#x2013;{" "}
-              {league.endDate
-                ? new Date(league.endDate).toLocaleDateString("en-AU")
-                : "TBC"}
-            </p>
-            <p>{standings.length} joined players</p>
+            <div className="league-hero-main">
+              <div className="league-hero-title">
+                <Trophy size={24} />
+                <h2>{league.name}</h2>
+              </div>
+              <div className="league-hero-meta">
+                <span
+                  className={`league-status-pill status-${String(league.availability || "").toLowerCase()}`}
+                >
+                  {statusLabel(league.availability)}
+                </span>
+                <span className="league-hero-chip">
+                  <CalendarDays size={13} />
+                  {dateText(league.startDate)} {"\u2013"}{" "}
+                  {dateText(league.endDate)}
+                </span>
+                <span className="league-hero-chip">
+                  <Users size={13} />
+                  {standings.length} players
+                </span>
+              </div>
+            </div>
+            {me && (
+              <div className="league-position-box">
+                <strong>#{me.position ?? "-"}</strong>
+                <span>Your position</span>
+              </div>
+            )}
           </section>
           <main className="league-details-content">
             <div className="league-details-tabs">
@@ -123,10 +164,10 @@ function LeagueDetailsPage() {
                 <div className="league-table-header">
                   <span>#</span>
                   <span>Player</span>
-                  <span>Played</span>
+                  <span>P</span>
                   <span>W</span>
                   <span>L</span>
-                  <span>Points</span>
+                  <span>Pts</span>
                 </div>
                 {standings.map((p) => (
                   <div
@@ -134,18 +175,16 @@ function LeagueDetailsPage() {
                     key={p.playerId}
                   >
                     <strong className="table-position">
-                      {p.position ?? "\u2013"}
+                      {p.position ?? "-"}
                     </strong>
                     <div className="table-player">
                       <div className="table-avatar">
-                        {p.name
-                          .split(" ")
-                          .map((w) => w[0])
-                          .join("")
-                          .slice(0, 2)}
+                        {String(p.name || "P")
+                          .slice(0, 2)
+                          .toUpperCase()}
                       </div>
                       <strong>
-                        {p.name}
+                        {handle(p.name)}
                         {p.playerId === id ? " (You)" : ""}
                       </strong>
                     </div>
@@ -163,20 +202,33 @@ function LeagueDetailsPage() {
                 {matches.map((m) => (
                   <article key={m.matchId} className="league-match-card">
                     <div className="league-match-top">
-                      <span className="match-status">
-                        {m.status || "Status unknown"}
+                      <span
+                        className={`match-status ${String(m.status || "")
+                          .toLowerCase()
+                          .replaceAll("_", "-")}`}
+                      >
+                        {statusLabel(m.status)}
                       </span>
                       <span className="league-match-date">
                         {m.playedAt
-                          ? new Date(m.playedAt).toLocaleString("en-AU")
+                          ? new Date(m.playedAt).toLocaleString("en-AU", {
+                              weekday: "short",
+                              day: "numeric",
+                              month: "short",
+                              hour: "numeric",
+                              minute: "2-digit",
+                            })
                           : "Date TBC"}
                       </span>
                     </div>
-                    <p>
-                      {m.format || "Badminton"} &#xB7; {m.suburb || "Area TBC"}
+                    <p className="league-match-where">
+                      <MapPin size={15} />
+                      {m.format || "Badminton"} match {"\u00b7"}{" "}
+                      {m.suburb || "Area TBC"}
                     </p>
                     <button
                       type="button"
+                      className="league-outline-button"
                       onClick={() => navigate(`/matches/${m.matchId}`)}
                     >
                       View Match
@@ -189,16 +241,25 @@ function LeagueDetailsPage() {
             {tab === "players" && (
               <section className="league-player-list">
                 {standings.map((p) => (
-                  <article key={p.playerId} className="league-player-card">
+                  <article
+                    key={p.playerId}
+                    className={`league-player-card ${p.playerId === id ? "current-league-player" : ""}`}
+                  >
                     <div className="league-player-avatar">
-                      <UserRound size={21} />
+                      {String(p.name || "P")
+                        .slice(0, 2)
+                        .toUpperCase()}
                     </div>
                     <div className="league-player-details">
-                      <strong>{p.name}</strong>
+                      <strong>
+                        {handle(p.name)}
+                        {p.playerId === id ? " (You)" : ""}
+                      </strong>
                       <span>{p.points ?? 0} league points</span>
                     </div>
                     <button
                       type="button"
+                      className="league-outline-button"
                       onClick={() => navigate(`/players/${p.playerId}`)}
                     >
                       View
@@ -207,15 +268,13 @@ function LeagueDetailsPage() {
                 ))}
               </section>
             )}
+            {/* Not a sticky bar: there is no join button, only a note. */}
+            {!joined && league.availability === "active" && (
+              <Notice tone="info" className="league-join-note">
+                Want to play in this league? Ask the organiser to add you.
+              </Notice>
+            )}
           </main>
-          {!joined && league.availability === "active" && (
-            <div className="join-league-area">
-              <p>
-                Joining requires the league organiser to add you. Self-joining
-                is not available in this database version.
-              </p>
-            </div>
-          )}
         </>
       )}
     </div>

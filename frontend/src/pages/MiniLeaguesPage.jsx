@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, Trophy } from "lucide-react";
+import { Trophy } from "lucide-react";
 import * as api from "../services/badmintonApi";
 import "../styles/MiniLeaguesPage.css";
+import Spinner from "../components/common/Spinner";
+import Notice from "../components/common/Notice";
 function MiniLeaguesPage() {
   const navigate = useNavigate();
   const [all, setAll] = useState([]),
@@ -69,8 +71,13 @@ function MiniLeaguesPage() {
                 ? new Date(league.endDate).toLocaleDateString("en-AU")
                 : "End TBC"}
             </span>
-            <span className="league-style-tag">
-              {league.availability || "Status TBC"}
+            <span
+              className={`league-style-tag status-${String(league.availability || "").toLowerCase()}`}
+            >
+              {league.availability
+                ? league.availability.charAt(0).toUpperCase() +
+                  league.availability.slice(1)
+                : "Status TBC"}
             </span>
           </div>
           <button
@@ -91,17 +98,12 @@ function MiniLeaguesPage() {
     <div className="mini-leagues-page">
       <header className="mini-leagues-header">
         <h1>Mini Leagues</h1>
-        <button
-          type="button"
-          className="create-league-button"
-          onClick={() => navigate("/leagues/create")}
-        >
-          Create League <Plus size={14} />
-        </button>
+        {/* Creating leagues is out of scope for this release (the API
+            refuses it), so there is no Create League button. */}
       </header>
-      {error && <p role="alert">{error}</p>}
+      <Notice inset>{error}</Notice>
       {loading ? (
-        <p>Loading leagues...</p>
+        <Spinner label="Loading leagues" />
       ) : (
         <main className="mini-leagues-content">
           <section className="league-section">
