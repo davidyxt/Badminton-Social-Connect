@@ -1,0 +1,67 @@
+/* The app's message box (components/common/Notice.jsx). */
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 11px 13px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: left;
+}
+
+/* The icon sits in the middle of the box, however many lines the text runs to. */
+.notice > svg {
+  flex-shrink: 0;
+}
+
+.notice-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.notice-text p {
+  margin: 0;
+}
+
+.notice-text p + p,
+.notice-text ul {
+  margin: 4px 0 0;
+}
+
+.notice-text ul {
+  padding-left: 18px;
+  font-weight: 500;
+}
+
+.notice--error {
+  border-color: #f6cfcf;
+  background: #fdf1f1;
+  color: #b42318;
+}
+
+.notice--success {
+  border-color: #c9e9d1;
+  background: #ecf8ef;
+  color: #2f7a3d;
+}
+
+.notice--info {
+  border-color: #d5e2fa;
+  background: #eef4ff;
+  color: #294b87;
+}
+
+.notice--warning {
+  border-color: #f7dfb4;
+  background: #fff6e6;
+  color: #a35a06;
+}
+
+/* For pages whose content runs edge to edge. */
+.notice--inset {
+  margin: 12px 14px 0;
+}
