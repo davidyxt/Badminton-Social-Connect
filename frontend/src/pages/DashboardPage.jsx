@@ -10,6 +10,13 @@ import {
 } from "lucide-react";
 import * as api from "../services/badmintonApi";
 import "../styles/DashboardPage.css";
+import Spinner from "../components/common/Spinner";
+import { getNotificationIcon, notificationPath } from "../utils/notifications";
+import { hostName } from "../utils/text";
+import { describeResult } from "../utils/gameResult";
+// The date block (history-date) and result chips are shared with My Games.
+import "../components/game/HistoryCard.css";
+import Notice from "../components/common/Notice";
 
 const label = (value) =>
   value
@@ -23,12 +30,43 @@ const dateText = (value) => {
   return Number.isNaN(date.getTime())
     ? "Date TBC"
     : date.toLocaleDateString("en-AU", {
-        weekday: "long",
+        // Short weekday ("Wed 9 Dec") leaves room for the game's name.
+        weekday: "short",
         day: "numeric",
         month: "short",
         timeZone: "Australia/Melbourne",
       });
 };
+// Day of the month and short month for the date block ("9", "DEC").
+const melbourneParts = (value) => {
+  const date = new Date(value);
+  if (!value || Number.isNaN(date.getTime())) return null;
+  return {
+    day: date.toLocaleDateString("en-AU", {
+      day: "numeric",
+      timeZone: "Australia/Melbourne",
+    }),
+    month: date
+      .toLocaleDateString("en-AU", {
+        month: "short",
+        timeZone: "Australia/Melbourne",
+      })
+      .toUpperCase(),
+  };
+};
+const dayNumber = (value) => melbourneParts(value)?.day ?? "-";
+const monthShort = (value) => melbourneParts(value)?.month ?? "";
+const weekdayShort = (value) => {
+  const date = new Date(value);
+  return !value || Number.isNaN(date.getTime())
+    ? ""
+    : date.toLocaleDateString("en-AU", {
+        weekday: "short",
+        timeZone: "Australia/Melbourne",
+      });
+};
+const DOT_SEP = String.fromCharCode(0xb7);
+
 const timeText = (value) => {
   if (!value) return "Time TBC";
   const date = new Date(value);
@@ -55,6 +93,8 @@ function DashboardPage() {
     [summary, setSummary] = useState(null);
   const [leagues, setLeagues] = useState([]),
     [notifications, setNotifications] = useState([]);
+  // Your most recent past game (last 90 days), for the Last game card.
+  const [lastGame, setLastGame] = useState(null);
   const [loading, setLoading] = useState(true),
     [error, setError] = useState("");
 
@@ -70,6 +110,11 @@ function DashboardPage() {
           api.listLeagues(),
           api.getMyStandings(id),
           api.getNotifications(id),
+          api.getMyGameHistory({
+            from: new Date(Date.now() - 90 * 864e5),
+            limit: 1,
+            includeCancelled: false,
+          }),
         ]);
         if (!active) return;
         const value = (index, fallback) =>
@@ -94,6 +139,7 @@ function DashboardPage() {
           );
         setHome(value(0, null));
         setSummary(value(1, null));
+        setLastGame(value(5, []).find((g) => g.status !== "cancelled") || null);
         setLeagues(mine);
         setNotifications(
           value(4, [])
@@ -128,9 +174,20 @@ function DashboardPage() {
     summary?.status === "Established" ? summary?.stateRank : null;
   const name = home?.greetingName || home?.username || "Player";
   const hosting = Boolean(upcoming?.isHost || upcoming?.myRole === "host");
-  const heading = hosting
-    ? "You are hosting"
-    : upcoming?.host?.name || upcoming?.title || "Badminton game";
+  // The game's own name leads; who hosts it goes underneath.
+  const upcomingTitle = upcoming?.title || "Badminton game";
+  const byline = hosting
+    ? "Hosted by you"
+    : `Hosted by ${hostName(upcoming?.host) || "another player"}`;
+  // Last game: laid out like the upcoming game, with its result and the
+  // next step (add or review a result).
+  const last = lastGame ? describeResult(lastGame) : null;
+  const lastTitle = lastGame?.title || "Badminton game";
+  const lastByline =
+    last?.versus ||
+    (lastGame?.myRole === "host"
+      ? "Hosted by you"
+      : `Hosted by ${hostName(lastGame?.host) || "another player"}`);
 
   return (
     <div className="dashboard-page">
@@ -161,14 +218,10 @@ function DashboardPage() {
       </section>
 
       {loading ? (
-        <p className="dashboard-message">Loading dashboard...</p>
+        <Spinner label="Loading dashboard" />
       ) : (
         <main className="dashboard-content">
-          {error && (
-            <p className="dashboard-error" role="alert">
-              {error}
-            </p>
-          )}
+          <Notice>{error}</Notice>
 
           <section className="dashboard-card rating-card">
             <div className="dashboard-card-heading">
@@ -232,28 +285,32 @@ function DashboardPage() {
           <section className="dashboard-card upcoming-card">
             <div className="dashboard-card-heading">
               <span>UPCOMING GAME</span>
-              {upcoming && (
-                <span className="confirmed-badge">
-                  {hosting ? "Hosting" : "Confirmed"}
-                </span>
-              )}
+              <button
+                type="button"
+                className="dashboard-link"
+                onClick={() => navigate("/my-games")}
+              >
+                View all <ChevronRight size={16} />
+              </button>
             </div>
             {upcoming ? (
               <>
-                <div className="upcoming-main">
-                  <div className="game-avatar">
-                    {upcoming?.host?.initials || "\u{1F3F8}"}
+                <div className="upcoming-main upcoming-main--dated">
+                  <div className="history-date" aria-hidden="true">
+                    <strong>{dayNumber(upcoming.startsAt)}</strong>
+                    <span>{monthShort(upcoming.startsAt)}</span>
                   </div>
                   <div className="game-person">
-                    <strong>{heading}</strong>
-                    <span>
-                      {label(upcoming.format)}
-                      {upcoming.rank ? ` \u00B7 ${upcoming.rank}` : ""}
+                    <strong className="upcoming-title" title={upcomingTitle}>
+                      {upcomingTitle}
+                    </strong>
+                    <span className="upcoming-when">
+                      {weekdayShort(upcoming.startsAt)},{" "}
+                      {upcoming.time || timeText(upcoming.startsAt)}
                     </span>
-                  </div>
-                  <div className="game-time">
-                    <strong>{dateText(upcoming.startsAt)}</strong>
-                    <span>{timeText(upcoming.startsAt)}</span>
+                    <span className="upcoming-byline">
+                      {byline} {DOT_SEP} {label(upcoming.format)}
+                    </span>
                   </div>
                 </div>
                 <div className="game-location">
@@ -290,6 +347,75 @@ function DashboardPage() {
                   Find a Game <ChevronRight size={16} />
                 </button>
               </div>
+            )}
+          </section>
+
+          <section className="dashboard-card upcoming-card last-game-card">
+            <div className="dashboard-card-heading">
+              <span>LAST GAME</span>
+              <button
+                type="button"
+                className="dashboard-link"
+                onClick={() => navigate("/my-games?tab=past")}
+              >
+                Full history <ChevronRight size={16} />
+              </button>
+            </div>
+            {lastGame ? (
+              <>
+                <div className="upcoming-main upcoming-main--dated">
+                  <div className="history-date" aria-hidden="true">
+                    <strong>{dayNumber(lastGame.startsAt)}</strong>
+                    <span>{monthShort(lastGame.startsAt)}</span>
+                  </div>
+                  <div className="game-person">
+                    <strong className="upcoming-title" title={lastTitle}>
+                      {lastTitle}
+                    </strong>
+                    <span className="upcoming-when">
+                      {weekdayShort(lastGame.startsAt)},{" "}
+                      {lastGame.time || timeText(lastGame.startsAt)}
+                    </span>
+                    <span className="upcoming-byline">
+                      {lastByline} {DOT_SEP} {label(lastGame.format)}
+                    </span>
+                  </div>
+                </div>
+                <div className="game-location">
+                  <MapPin size={18} />
+                  <span>
+                    {lastGame.location || lastGame.suburb || "Location TBC"}
+                  </span>
+                  <em className={`history-chip history-chip--${last.kind}`}>
+                    {last.label}
+                  </em>
+                </div>
+                <div
+                  className={`dashboard-two-buttons${last.action ? "" : " dashboard-two-buttons--single"}`}
+                >
+                  <button
+                    type="button"
+                    className="outline-button"
+                    onClick={() => navigate(`/games/${lastGame.id}`)}
+                  >
+                    View Game
+                  </button>
+                  {last.action && (
+                    <button
+                      type="button"
+                      className={`dashboard-result-button${last.action.tone ? ` dashboard-result-button--${last.action.tone}` : ""}`}
+                      onClick={() => navigate(last.action.path)}
+                    >
+                      {last.action.label}
+                    </button>
+                  )}
+                </div>
+              </>
+            ) : (
+              <p className="last-game-empty">
+                No games in the last 90 days. Your played games and results show
+                up here.
+              </p>
             )}
           </section>
 
@@ -369,18 +495,30 @@ function DashboardPage() {
             <h2>RECENT ACTIVITY</h2>
             {notifications.length ? (
               <div className="activity-list">
-                {notifications.map((item) => (
-                  <div className="activity-card" key={item.notificationId}>
-                    <div className="activity-icon">
-                      <Trophy size={22} />
-                    </div>
-                    <div className="activity-text">
-                      <strong>{item.title || item.message}</strong>
-                      <span>{label(item.type)}</span>
-                    </div>
-                    <span className="activity-time">{ago(item.createdAt)}</span>
-                  </div>
-                ))}
+                {notifications.map((item) => {
+                  const Icon = getNotificationIcon(item.type);
+                  const path = notificationPath(item);
+                  return (
+                    <button
+                      type="button"
+                      className="activity-card"
+                      key={item.notificationId}
+                      disabled={!path}
+                      onClick={() => path && navigate(path)}
+                    >
+                      <div className="activity-icon">
+                        <Icon size={22} />
+                      </div>
+                      <div className="activity-text">
+                        <strong>{item.title || item.message}</strong>
+                        <span>{label(item.type)}</span>
+                      </div>
+                      <span className="activity-time">
+                        {ago(item.createdAt)}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             ) : (
               <div className="activity-empty">No recent activity yet.</div>

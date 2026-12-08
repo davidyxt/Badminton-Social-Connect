@@ -1,0 +1,28 @@
+/* Red outline buttons for leaving, cancelling and deleting a game. Shared by
+   Game Details and Manage Players. */
+.danger-button {
+  width: 100%;
+  height: 48px;
+  border: 1.5px solid #e2a3a3;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #c53030;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.danger-button:disabled {
+  border-color: #e4e7ec;
+  color: #9aa1af;
+  cursor: not-allowed;
+}
+
+.danger-fineprint {
+  margin: -4px 4px 0;
+  color: #73798a;
+  font-size: 12px;
+  line-height: 1.45;
+}
+

@@ -1,0 +1,231 @@
+.history-card {
+  border: 1px solid #e9edf3;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(25, 37, 58, 0.08);
+  overflow: hidden;
+}
+
+.history-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.history-date {
+  flex-shrink: 0;
+  width: 48px;
+  height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #eef4ff;
+  color: #294b87;
+}
+
+.history-date strong {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.history-date span {
+  margin-top: 3px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.history-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.history-info > strong {
+  overflow: hidden;
+  color: #202536;
+  font-size: 14px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-meta {
+  overflow: hidden;
+  color: #4b5262;
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-place {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  color: #8a91a1;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-place svg {
+  flex-shrink: 0;
+}
+
+.history-chevron {
+  flex-shrink: 0;
+  color: #b4bac6;
+}
+
+.history-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid #eef0f4;
+  background: #fafbfd;
+}
+
+.history-chip {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eef0f4;
+  color: #5d6577;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.history-chip em {
+  font-style: normal;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.history-chip--won {
+  background: #e3f5e7;
+  color: #2f8a45;
+}
+
+.history-chip--lost {
+  background: #fdecec;
+  color: #c53030;
+}
+
+.history-chip--confirm,
+.history-chip--add,
+.history-chip--expired {
+  background: #fff2dd;
+  color: #c2620a;
+}
+
+.history-chip--pending {
+  background: #eef4ff;
+  color: #315b9e;
+}
+
+.history-chip--cancelled {
+  background: #eef0f4;
+  color: #5d6577;
+}
+
+.history-chip--disputed {
+  background: #fdecec;
+  color: #b42318;
+}
+
+.history-action {
+  flex-shrink: 0;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid #dfe3e9;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #294b87;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.history-action.primary {
+  border-color: #f58220;
+  background: #f58220;
+  color: #ffffff;
+}
+
+/* A long chip (label + score) shrinks with an ellipsis instead of running
+   under the button. Scoped so page-level button styles cannot resize it. */
+.history-card .history-chip {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history-card .history-action {
+  height: 34px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* Action tones: orange to create (Add Result), blue to respond (Review
+   Result, View Invite). Chips follow the same colours. */
+.history-card .history-action--add {
+  border-color: #f58220;
+  background: #f58220;
+  color: #ffffff;
+}
+
+.history-card .history-action--review {
+  border-color: #315b9e;
+  background: #315b9e;
+  color: #ffffff;
+}
+
+.history-chip--confirm,
+.history-chip--invited {
+  background: #eef4ff;
+  color: #315b9e;
+}
+
+.history-chip--pending {
+  background: #eef0f4;
+  color: #5d6577;
+}
+
+/* Upcoming */
+.history-chip--hosting {
+  background: #eef4ff;
+  color: #294b87;
+}
+
+.history-chip--going {
+  background: #e3f5e7;
+  color: #2f8a45;
+}
+
+.history-chip--requested {
+  background: #fff2dd;
+  color: #c2620a;
+}

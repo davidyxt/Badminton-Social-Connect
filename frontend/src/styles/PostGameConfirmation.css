@@ -18,7 +18,6 @@
   box-sizing: border-box;
 }
 
-
 /* ======================================================
    MAIN CONTENT
    ====================================================== */
@@ -38,7 +37,6 @@
 
   text-align: center;
 }
-
 
 /* ======================================================
    ICON
@@ -63,7 +61,6 @@
   color: #315b9e;
 }
 
-
 /* ======================================================
    TITLE
    ====================================================== */
@@ -78,7 +75,6 @@
 
   line-height: 1.15;
 }
-
 
 /* ======================================================
    DESCRIPTION
@@ -97,7 +93,6 @@
   line-height: 1.55;
 }
 
-
 /* ======================================================
    OPTIONAL DETAIL CARD
    ====================================================== */
@@ -107,7 +102,6 @@
 
   margin-top: 26px;
 }
-
 
 /* ======================================================
    BUTTONS
@@ -143,7 +137,6 @@
     transform 0.15s ease;
 }
 
-
 /* Primary */
 
 .confirmation-primary-button {
@@ -157,7 +150,6 @@
 .confirmation-primary-button:hover {
   background: #294b87;
 }
-
 
 /* Secondary */
 
@@ -173,14 +165,12 @@
   background: #f5f8fd;
 }
 
-
 /* Button press */
 
 .confirmation-primary-button:active,
 .confirmation-secondary-button:active {
   transform: scale(0.99);
 }
-
 
 /* ======================================================
    SMALL PHONES
@@ -220,4 +210,88 @@
   .confirmation-secondary-button {
     height: 52px;
   }
+}
+
+/* ======================================================
+   POSTED GAME SUMMARY
+   ====================================================== */
+
+.posted-game-summary {
+  width: 100%;
+  padding: 18px;
+  border-radius: 18px;
+  background: white;
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.06),
+    0 6px 14px rgba(0, 0, 0, 0.03);
+  text-align: left;
+}
+
+.posted-game-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.posted-game-heading > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.posted-game-heading strong {
+  color: #202536;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.posted-game-heading > div > span {
+  color: #73798a;
+  font-size: 13px;
+}
+
+.posted-game-status {
+  padding: 5px 11px;
+  border-radius: 12px;
+  background: #e3f5e7;
+  color: #2f8a45;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.posted-game-divider {
+  height: 1px;
+  margin: 14px 0;
+  background: #e8eaf0;
+}
+
+.posted-game-detail {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #202536;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.posted-game-detail + .posted-game-detail {
+  margin-top: 10px;
+}
+
+.posted-game-detail svg {
+  flex-shrink: 0;
+  color: #315b9e;
+}
+
+.posted-game-address {
+  display: block;
+  margin-top: 2px;
+  color: #73798a;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.posted-game-invite-notice {
+  margin-top: 12px;
 }

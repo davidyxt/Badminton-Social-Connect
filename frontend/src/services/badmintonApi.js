@@ -36,6 +36,15 @@ export const updateMyProfile = (draft) =>
     p_bio: draft.bio ?? null,
     p_suburb: draft.suburb ?? null,
     p_is_discoverable: draft.isDiscoverable ?? null,
+    p_preferred_format: draft.preferredFormat ?? null,
+    p_email_notifications: draft.emailNotifications ?? null,
+    // An empty list clears availability; null leaves it unchanged.
+    p_availability: Array.isArray(draft.availability)
+      ? draft.availability
+      : null,
+    // An empty string clears the note; null leaves it unchanged.
+    p_availability_note:
+      draft.availabilityNote === undefined ? null : draft.availabilityNote,
   });
 
 // Another player's public profile. Null when it is private to the caller,
@@ -145,12 +154,36 @@ export async function getGame(postId) {
 
 // Post a Game. No RPC exists: the insert is checked by the game_post RLS
 // policy "post as yourself or on behalf of your club".
+// Where a game is played (form.place):
+//   { mode: "listed", venue: { id, name, suburb, address } }   from searchVenues
+//   { mode: "unlisted", name, address, suburb }                typed by the organiser
+// An older form with only form.venue (a suburb) still works.
+function placeColumns(form) {
+  const place = form.place;
+  if (place?.mode === "listed" && place.venue?.id) {
+    // The backend sets the suburb from the venue.
+    return { venue_id: place.venue.id, suburb: place.venue.suburb || null };
+  }
+  if (place?.mode === "unlisted") {
+    const name = place.name?.trim();
+    const address = place.address?.trim();
+    const suburb = place.suburb?.trim();
+    if (!name || !address || !suburb) {
+      throw new Error("Enter the venue name, address and suburb.");
+    }
+    return { venue_name: name, venue_address: address, suburb };
+  }
+  if (form.venue?.trim()) return { suburb: form.venue.trim() };
+  throw new Error("Choose a venue, or enter one that is not listed.");
+}
+
 export async function createGame(form) {
-  if (!form.date || !form.startTime || !form.venue?.trim()) {
-    throw new Error("Date, time and suburb are required.");
+  if (!form.date || !form.startTime) {
+    throw new Error("Date and time are required.");
   }
   const start = new Date(`${form.date}T${form.startTime}:00`);
   if (Number.isNaN(start.getTime())) throw new Error("Invalid date or time.");
+  const place = placeColumns(form);
   const organiserId = await getCurrentUserId();
   if (!organiserId) throw new Error("Please log in to post a game.");
 
@@ -162,14 +195,34 @@ export async function createGame(form) {
         format: form.format,
         // The column defaults to 4, which is wrong for singles.
         player_limit: form.format === "singles" ? 2 : 4,
-        suburb: form.venue.trim(),
+        // public: in Find Games, anyone can request. invite_only: not listed.
+        visibility:
+          form.visibility === "invite_only" ? "invite_only" : "public",
+        ...place,
         proposed_time: start.toISOString(),
       })
-      .select("post_id, format, suburb, proposed_time, status")
+      .select("post_id, format, suburb, proposed_time, status, visibility")
       .single(),
   );
-  return { ...form, id: row.post_id, ...row, venue: row.suburb };
+  const venueName =
+    form.place?.mode === "listed"
+      ? form.place.venue.name
+      : form.place?.mode === "unlisted"
+        ? form.place.name.trim()
+        : row.suburb;
+  return { ...form, id: row.post_id, ...row, venue: venueName };
 }
+
+// Venues for the Post a Game picker: name, suburb, address or postcode,
+// typos tolerated, best matches first.
+export const searchVenues = async (query) =>
+  list(
+    await rpc("search_venues", {
+      p_query: query?.trim() || null,
+      p_state: null,
+      p_limit: 8,
+    }),
+  );
 
 export const requestToJoin = (postId, message = null) =>
   rpc("request_to_join", { p_post_id: postId, p_message: message });
@@ -177,6 +230,19 @@ export const requestToJoin = (postId, message = null) =>
 export const withdrawRequest = (postId) =>
   rpc("withdraw_request", { p_post_id: postId });
 
+// Invite players to one of your games. Each invitation holds a place until
+// it is answered, withdrawn or the game starts. Returns how many were invited.
+export const inviteToGame = (postId, playerIds, message = null) =>
+  rpc("invite_to_game", {
+    p_post_id: postId,
+    p_player_ids: playerIds,
+    p_message: message?.trim() || null,
+  });
+
+export const withdrawInvite = (postId, playerId) =>
+  rpc("withdraw_invite", { p_post_id: postId, p_player_id: playerId });
+
+// Accepting joins the game straight away: the organiser does not approve it.
 export const acceptInvite = (postId) =>
   rpc("accept_invite", { p_post_id: postId });
 
@@ -309,3 +375,47 @@ export async function createMiniLeague() {
 export async function joinMiniLeague() {
   throw new Error(LEAGUES_UNAVAILABLE);
 }
+
+// Past games the caller hosted or played in, latest first, with their
+// results. from/to are Dates (default: the last 30 days); format is
+// "singles", "doubles" or null for both.
+export const getMyGameHistory = async ({
+  from,
+  to,
+  format,
+  limit = 200,
+  includeCancelled = true,
+} = {}) =>
+  list(
+    await rpc("get_my_game_history", {
+      p_from: from ? from.toISOString() : null,
+      p_to: to ? to.toISOString() : null,
+      p_format: format && format !== "all" ? format : null,
+      p_limit: limit,
+      p_include_cancelled: includeCancelled,
+    }),
+  ).map((g) => mapGame(g));
+
+// Upcoming games: hosting, going, requested or invited, soonest first.
+export const getMyUpcomingGames = async () =>
+  list(
+    await rpc("get_my_games", {
+      p_filter: "all",
+      p_when: "upcoming",
+      p_include_pending: true,
+      p_limit: 50,
+    }),
+  ).map((g) => mapGame(g));
+
+// Give up an accepted place (or a pending request) before the start. Within
+// 24 hours of the start it counts as a late withdrawal.
+export const leaveGame = (postId) =>
+  rpc("withdraw_request", { p_post_id: postId });
+
+// Host: cancel an upcoming game (not within 4 hours of the start). Players
+// are notified; the game stays visible as cancelled.
+export const cancelGame = (postId, reason = null) =>
+  rpc("cancel_game_post", {
+    p_post_id: postId,
+    p_reason: reason?.trim() || null,
+  });

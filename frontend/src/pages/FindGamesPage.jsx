@@ -2,9 +2,26 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, Clock3, MapPin, Users } from "lucide-react";
 import * as api from "../services/badmintonApi";
+import { useAuth } from "../context/AuthContext";
+import { photoFor } from "../utils/gamePhoto";
 import "../styles/FindGamesPage.css";
+import Spinner from "../components/common/Spinner";
+import { handle } from "../utils/text";
+import Notice from "../components/common/Notice";
 
 const SEARCH_DELAY_MS = 300;
+
+// The main button on a game card depends on the caller's part in the game.
+function primaryAction(game, myId) {
+  const status = String(game.myStatus || "").toLowerCase();
+  if (game.host?.id && game.host.id === myId) {
+    return { label: "Manage Game", path: `/play-requests/${game.id}` };
+  }
+  if (status === "accepted") return { label: "You're In", path: null };
+  if (status === "pending") return { label: "Request Sent", path: null };
+  if (status === "invited") return { label: "View Invite", path: null };
+  return { label: "Request to Play", path: null };
+}
 
 // Waits until the value has stopped changing, so typing sends one search.
 function useDebounced(value, delay) {
@@ -18,6 +35,8 @@ function useDebounced(value, delay) {
 
 function FindGamesPage() {
   const navigate = useNavigate();
+  const { session } = useAuth();
+  const myId = session?.user?.id;
   const [games, setGames] = useState([]);
   const [players, setPlayers] = useState([]);
   const [tab, setTab] = useState("matches");
@@ -95,54 +114,81 @@ function FindGamesPage() {
         )}
       </section>
 
-      {error && (
-        <p role="alert" className="find-error">
-          {error}
-        </p>
-      )}
+      <Notice inset>{error}</Notice>
 
       {loading ? (
-        <p>Loading...</p>
+        <Spinner label="Loading" />
       ) : tab === "matches" ? (
         <section className="find-results">
-          {games.map((game) => (
-            <article className="game-card" key={game.id}>
-              <div className="game-image game-image-empty">
-                <div className="game-badges">
-                  <span className="game-format-badge">{game.format}</span>
+          {games.map((game) => {
+            const action = primaryAction(game, myId);
+            const joined = action.label !== "Request to Play";
+            return (
+              <article className="game-card" key={game.id}>
+                <div
+                  className="game-image game-image-empty"
+                  style={{
+                    backgroundImage: `url(${game.imageUrl || photoFor(game.id)})`,
+                  }}
+                >
+                  <div className="game-badges">
+                    <span className="game-format-badge">{game.format}</span>
+                    {game.style && (
+                      <span className="game-format-badge">{game.style}</span>
+                    )}
+                    {game.visibility === "invite_only" && (
+                      <span className="game-format-badge game-private-badge">
+                        Invite only
+                      </span>
+                    )}
+                  </div>
+                  <h2>{game.title}</h2>
                 </div>
-                <h2>{game.title}</h2>
-              </div>
-              <div className="game-card-content">
-                <div className="game-info-row">
-                  <Clock3 size={17} />
-                  <span>
-                    {game.date}, {game.time}
-                  </span>
+                <div className="game-card-content">
+                  <div className="game-info-row">
+                    <Clock3 size={17} />
+                    <span>
+                      {game.date}, {game.time}
+                    </span>
+                  </div>
+                  <div className="game-info-row">
+                    <MapPin size={17} />
+                    <span>{game.location}</span>
+                  </div>
+                  {game.maxPlayers > 0 && (
+                    <div className="game-info-row">
+                      <Users size={17} />
+                      <span>
+                        {game.playerCount ?? 0} of {game.maxPlayers} players
+                        {game.invitedCount > 0
+                          ? ` (${game.invitedCount} invited)`
+                          : ""}
+                        {game.rank ? ` \u00b7 ${game.rank}` : ""}
+                      </span>
+                    </div>
+                  )}
+                  <div className="game-card-actions">
+                    <button
+                      type="button"
+                      className={`game-primary-button${joined ? " game-primary-button--joined" : ""}`}
+                      onClick={() =>
+                        navigate(action.path || `/games/${game.id}`)
+                      }
+                    >
+                      {action.label}
+                    </button>
+                    <button
+                      type="button"
+                      className="game-secondary-button"
+                      onClick={() => navigate(`/games/${game.id}`)}
+                    >
+                      View Details
+                    </button>
+                  </div>
                 </div>
-                <div className="game-info-row">
-                  <MapPin size={17} />
-                  <span>{game.location}</span>
-                </div>
-                <div className="game-card-actions">
-                  <button
-                    type="button"
-                    className="game-primary-button"
-                    onClick={() => navigate(`/games/${game.id}`)}
-                  >
-                    Request to Play
-                  </button>
-                  <button
-                    type="button"
-                    className="game-secondary-button"
-                    onClick={() => navigate(`/games/${game.id}`)}
-                  >
-                    View Details
-                  </button>
-                </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
           {!games.length && (
             <div className="find-empty-state">
               <Search size={28} />
@@ -155,18 +201,26 @@ function FindGamesPage() {
         <section className="find-results">
           {players.map((player) => (
             <article className="player-card" key={player.id}>
-              <div className="player-avatar">{player.initials}</div>
-              <div className="player-info">
-                <h2>{player.name}</h2>
-                <span>{player.rank}</span>
-                <p>{player.location || "Location not provided"}</p>
-              </div>
               <button
                 type="button"
-                className="game-secondary-button"
+                className="player-main-row"
                 onClick={() => navigate(`/players/${player.id}`)}
               >
-                View Profile
+                <div className="player-avatar">{player.initials}</div>
+                <div className="player-information">
+                  <h2>{handle(player.name)}</h2>
+                  <span className="player-rank">{player.rank}</span>
+                  <span className="player-location">
+                    <MapPin size={11} />
+                    {player.location || "Location not shared"}
+                  </span>
+                </div>
+                {player.reliability != null && (
+                  <div className="player-reliability">
+                    <strong>{player.reliability}%</strong>
+                    <span>reliable</span>
+                  </div>
+                )}
               </button>
             </article>
           ))}

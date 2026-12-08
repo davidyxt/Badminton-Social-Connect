@@ -1,10 +1,21 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Info, Plus } from "lucide-react";
+import { ArrowLeft, Check, Info, Plus } from "lucide-react";
 import * as api from "../services/badmintonApi";
 import "../styles/MatchResultFlow.css";
+import Spinner from "../components/common/Spinner";
+import Notice from "../components/common/Notice";
+import { DOT, handle } from "../utils/text";
+import { checkScores } from "../utils/scoreRules";
 // BL-021: submit_result creates a new match from a *game post* and accepted
 // players. It is not a score update on an already-existing match ID.
+const initialsOf = (name) =>
+  String(name || "?")
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 function RecordResultPage() {
   const navigate = useNavigate(),
     { gameId, matchId } = useParams();
@@ -16,7 +27,10 @@ function RecordResultPage() {
       { a: "", b: "" },
       { a: "", b: "" },
     ]),
-    [error, setError] = useState(""),
+    [loadError, setLoadError] = useState(""),
+    [submitError, setSubmitError] = useState(""),
+    // After the first Submit, problems show (and update) next to each part.
+    [tried, setTried] = useState(false),
     [loading, setLoading] = useState(true),
     [saving, setSaving] = useState(false);
   useEffect(() => {
@@ -39,9 +53,13 @@ function RecordResultPage() {
         if (live) {
           setMe(id);
           setGame(card);
+          // Singles against the only other player: nothing to choose.
+          const others = (card.players || []).filter((p) => p.id !== id);
+          const doubles = /double/i.test(String(card.format || ""));
+          if (!doubles && others.length === 1) setOpponents([others[0].id]);
         }
       } catch (e) {
-        if (live) setError(e.message);
+        if (live) setLoadError(e.message);
       } finally {
         if (live) setLoading(false);
       }
@@ -63,20 +81,38 @@ function RecordResultPage() {
           ? [...list, id]
           : list,
     );
+  const choosePartner = (id) => {
+    setPartner((old) => (old === id ? "" : id));
+    setOpponents((old) => old.filter((x) => x !== id));
+  };
   const update = (index, field, value) =>
     setSets((old) =>
       old.map((s, i) => (i === index ? { ...s, [field]: value } : s)),
     );
+
+  // What still needs fixing, per part of the form.
+  const partnerProblem = isDoubles && !partner ? "Choose your partner." : "";
+  const opponentProblem =
+    opponents.length !== maxOpponents
+      ? maxOpponents === 1
+        ? "Choose your opponent."
+        : `Choose your two opponents (${opponents.length} of 2 chosen).`
+      : "";
+  const scores = checkScores(sets);
+  const ready = !partnerProblem && !opponentProblem && !scores.problems.length;
+
   const submit = async () => {
-    setError("");
-    if (opponents.length !== maxOpponents)
-      return setError(
-        `Select ${maxOpponents} opponent${maxOpponents === 1 ? "" : "s"}.`,
+    setSubmitError("");
+    setTried(true);
+    if (!ready) {
+      // Bring the first problem into view.
+      requestAnimationFrame(() =>
+        document
+          .querySelector(".record-result-content .notice--error")
+          ?.scrollIntoView({ behavior: "smooth", block: "center" }),
       );
-    if (isDoubles && (!partner || opponents.includes(partner)))
-      return setError("Select a different accepted player as your partner.");
-    if (sets.some((s) => s.a === "" || s.b === ""))
-      return setError("Enter both scores for each game.");
+      return;
+    }
     const games = sets.map((s) => [Number(s.a), Number(s.b)]);
     setSaving(true);
     try {
@@ -92,15 +128,32 @@ function RecordResultPage() {
         );
       navigate(`/matches/${result.matchId}/result-submitted`, {
         state: {
-          result: { ...result, score: games.map((g) => g.join("-")).join(" ") },
+          result: {
+            ...result,
+            score: games.map((g) => g.join("-")).join(" "),
+            games,
+          },
         },
       });
     } catch (e) {
-      setError(e.message || "Result submission failed.");
+      setSubmitError(e.message || "Result submission failed.");
     } finally {
       setSaving(false);
     }
   };
+  const chip = (p, selected, onClick) => (
+    <button
+      type="button"
+      key={p.id}
+      className={`record-player-chip ${selected ? "selected" : ""}`}
+      onClick={onClick}
+    >
+      <span className="record-player-avatar">
+        {selected ? <Check size={18} /> : p.initials || initialsOf(p.name)}
+      </span>
+      <strong>{handle(p.name)}</strong>
+    </button>
+  );
   return (
     <div className="match-flow-page">
       <header className="match-flow-header">
@@ -109,95 +162,127 @@ function RecordResultPage() {
           onClick={() =>
             navigate(game?.id ? `/games/${game.id}` : "/dashboard")
           }
+          aria-label="Back"
         >
-          &#x2190;
+          <ArrowLeft size={20} />
         </button>
         <h1>Record Result</h1>
       </header>
-      {loading && <p>Loading accepted players...</p>}
-      {error && (
-        <p role="alert" style={{ padding: 12, color: "#a32727" }}>
-          {error}
-        </p>
+      {loading && <Spinner label="Loading accepted players" />}
+      {loadError && !game && (
+        <div className="record-empty-state">
+          <Info size={26} />
+          <p role="alert">{loadError}</p>
+          <button
+            type="button"
+            className="match-flow-secondary"
+            onClick={() => navigate(gameId ? `/games/${gameId}` : "/dashboard")}
+          >
+            {gameId ? "Back to Game" : "Back to Home"}
+          </button>
+        </div>
       )}
       {game && (
-        <main className="match-flow-content">
+        <main className="match-flow-content record-result-content">
           <section className="match-flow-card">
-            <h3>ACCEPTED PLAYERS</h3>
-            <p>
-              {game.title} &#xB7; {game.format}
+            <span className="record-label">MATCH</span>
+            <h2 className="record-game-title">{game.title}</h2>
+            <p className="record-game-meta">
+              {game.format}
+              {game.date ? ` ${DOT} ${game.date}` : ""}
+              {game.location ? ` ${DOT} ${game.location}` : ""}
             </p>
             {isDoubles && (
-              <label>
-                Partner
-                <select
-                  value={partner}
-                  onChange={(e) => {
-                    setPartner(e.target.value);
-                    setOpponents((old) =>
-                      old.filter((x) => x !== e.target.value),
-                    );
-                  }}
-                >
-                  <option value="">Choose partner</option>
-                  {players
-                    .filter((p) => !opponents.includes(p.id))
-                    .map((p) => (
-                      <option value={p.id} key={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
-                </select>
-              </label>
+              <>
+                <span className="record-label">YOUR PARTNER</span>
+                <div className="record-player-list">
+                  {players.map((p) =>
+                    chip(p, partner === p.id, () => choosePartner(p.id)),
+                  )}
+                </div>
+                {tried && partnerProblem && (
+                  <Notice className="record-field-notice">
+                    {partnerProblem}
+                  </Notice>
+                )}
+              </>
             )}
-            <fieldset style={{ border: 0, padding: 0 }}>
-              <legend>
-                Choose {maxOpponents} opponent{maxOpponents > 1 ? "s" : ""}
-              </legend>
+            <span className="record-label">
+              {maxOpponents > 1 ? "YOUR OPPONENTS" : "YOUR OPPONENT"}
+            </span>
+            <div className="record-player-list">
               {players
                 .filter((p) => p.id !== partner)
-                .map((p) => (
-                  <label key={p.id} style={{ display: "block", marginTop: 9 }}>
-                    <input
-                      type="checkbox"
-                      checked={opponents.includes(p.id)}
-                      onChange={() => toggleOpponent(p.id)}
-                    />{" "}
-                    {p.name}
-                  </label>
-                ))}
-            </fieldset>
+                .map((p) =>
+                  chip(p, opponents.includes(p.id), () => toggleOpponent(p.id)),
+                )}
+            </div>
+            {tried && opponentProblem && (
+              <Notice className="record-field-notice">{opponentProblem}</Notice>
+            )}
           </section>
           <section className="match-flow-card">
-            <h3 className="result-section-title">GAME SCORES</h3>
-            <p>
-              Scores are from your side's point of view. Best of three, to 21
-              (win by two, cap at 30).
+            <span className="record-label">GAME SCORES</span>
+            <p className="record-help">
+              From your side's point of view. Best of three, to 21 (win by 2, up
+              to 30).
             </p>
-            <div className="score-list">
-              {sets.map((s, i) => (
-                <div className="score-row" key={i}>
-                  <span>Game {i + 1}</span>
-                  <input
-                    aria-label={`Game ${i + 1} your side`}
-                    type="number"
-                    min="0"
-                    max="30"
-                    value={s.a}
-                    onChange={(e) => update(i, "a", e.target.value)}
-                  />
-                  <strong>&#x2013;</strong>
-                  <input
-                    aria-label={`Game ${i + 1} opponents`}
-                    type="number"
-                    min="0"
-                    max="30"
-                    value={s.b}
-                    onChange={(e) => update(i, "b", e.target.value)}
-                  />
-                </div>
-              ))}
+            <div className="score-row score-row-head">
+              <span />
+              <em>You</em>
+              <span />
+              <em>Them</em>
             </div>
+            <div className="score-list">
+              {sets.map((s, i) => {
+                const bad = tried && scores.badGames.has(i);
+                return (
+                  <div
+                    className={`score-row${bad ? " score-row--bad" : ""}`}
+                    key={i}
+                  >
+                    <span>Game {i + 1}</span>
+                    <input
+                      aria-label={`Game ${i + 1} your side`}
+                      aria-invalid={bad || undefined}
+                      type="number"
+                      inputMode="numeric"
+                      min="0"
+                      max="30"
+                      value={s.a}
+                      onChange={(e) => update(i, "a", e.target.value)}
+                    />
+                    <strong>-</strong>
+                    <input
+                      aria-label={`Game ${i + 1} opponents`}
+                      aria-invalid={bad || undefined}
+                      type="number"
+                      inputMode="numeric"
+                      min="0"
+                      max="30"
+                      value={s.b}
+                      onChange={(e) => update(i, "b", e.target.value)}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+            {tried && scores.problems.length > 0 && (
+              <Notice className="record-field-notice">
+                {scores.problems.length === 1 ? (
+                  scores.problems[0]
+                ) : (
+                  <>
+                    <p>Check the scores:</p>
+                    <ul>
+                      {scores.problems.map((p) => (
+                        <li key={p}>{p}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </Notice>
+            )}
             {sets.length === 2 && (
               <button
                 className="add-set-button"
@@ -217,17 +302,17 @@ function RecordResultPage() {
               </button>
             )}
           </section>
-          <div className="result-info-message">
-            <Info size={18} />
-            <p>Your opponent must confirm the result before it is rated.</p>
-          </div>
+          <Notice tone="info">
+            Your opponent must confirm the result before it is rated.
+          </Notice>
+          <Notice reveal>{submitError}</Notice>
           <button
-            className="match-flow-primary"
+            className="match-confirm-button record-submit-button"
             type="button"
             disabled={saving}
             onClick={submit}
           >
-            {saving ? "Submitting..." : "Submit Result"}
+            {saving ? <Spinner inline label="Submitting" /> : "Submit Result"}
           </button>
         </main>
       )}

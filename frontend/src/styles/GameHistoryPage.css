@@ -1,0 +1,233 @@
+.game-history-page {
+  width: 100%;
+  max-width: 480px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding-top: var(--top-bar-h);
+  padding-bottom: calc(16px + var(--bottom-nav-h));
+  background: #f5f6f8;
+  color: #202536;
+}
+
+.game-history-header {
+  height: 55px;
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  align-items: center;
+  padding: 0 14px;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.game-history-header button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #202536;
+  cursor: pointer;
+}
+
+.game-history-header h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.history-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #ffffff;
+  border-bottom: 1px solid #e9edf3;
+}
+
+.history-filter-row {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.history-filter-row::-webkit-scrollbar {
+  display: none;
+}
+
+.history-filter {
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 13px;
+  border: 1px solid #dfe3e9;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #4b5262;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.history-filter.active {
+  border-color: #294b87;
+  background: #294b87;
+  color: #ffffff;
+}
+
+.history-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.history-filter-group > span {
+  flex-shrink: 0;
+  width: 50px;
+  color: #8a91a1;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.history-filter-group .history-filter-row {
+  min-width: 0;
+}
+
+.history-dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.history-dates label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.history-dates span {
+  color: #8a91a1;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.history-dates input {
+  height: 42px;
+  padding: 0 10px;
+  border: 1px solid #dfe3e9;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #202536;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.history-summary {
+  margin: 0 2px;
+  color: #73798a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.history-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 36px 20px;
+  border-radius: 18px;
+  background: #ffffff;
+  color: #9db8e3;
+  text-align: center;
+}
+
+.history-empty strong {
+  color: #202536;
+  font-size: 15px;
+}
+
+.history-empty span {
+  color: #73798a;
+  font-size: 13px;
+}
+
+/* The five periods share the row equally, so all of them fit. */
+.history-period {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  overflow: visible;
+}
+
+.history-period .history-filter {
+  padding: 0 4px;
+}
+
+/* My Games: Upcoming / Past tabs under the header. */
+.my-games-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 12px 16px 0;
+  padding: 4px;
+  border-radius: 14px;
+  background: #e9edf3;
+}
+
+.my-games-tabs button {
+  height: 38px;
+  border: none;
+  border-radius: 11px;
+  background: transparent;
+  color: #4b5262;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.my-games-tabs button.active {
+  background: #ffffff;
+  color: #294b87;
+  box-shadow: 0 1px 4px rgba(21, 34, 57, 0.12);
+}
+
+.my-games-tabs + .history-controls {
+  margin-top: 12px;
+  border-top: 1px solid #e9edf3;
+}
+
+.history-empty-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.history-empty-actions button {
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid #315b9e;
+  border-radius: 11px;
+  background: #ffffff;
+  color: #294b87;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.history-empty-actions button:first-child {
+  background: #315b9e;
+  color: #ffffff;
+}

@@ -120,15 +120,7 @@
 .dashboard-link:hover {
   text-decoration: underline;
 }
-.dashboard-error {
-  margin: 0;
-  padding: 12px;
-  border: 1px solid #facaca;
-  border-radius: 12px;
-  background: #fff4f4;
-  color: #aa3333;
-  font-size: 12px;
-}
+
 .dashboard-message {
   padding: 20px;
   font-size: 14px;
@@ -487,4 +479,134 @@
   .mini-league-bottom .dashboard-small-button {
     grid-column: 1 / -1;
   }
+}
+
+/* Activity cards are buttons that open the related game or match. */
+button.activity-card {
+  width: 100%;
+  border: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+button.activity-card:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+/* Last game: the upcoming game's layout, with the result chip at the end
+   of the location row and the next step as the second button. */
+.last-game-card .game-location {
+  align-items: center;
+}
+
+.last-game-card .game-location span {
+  flex: 1;
+  min-width: 0;
+}
+
+.last-game-card .game-location .history-chip {
+  flex-shrink: 0;
+  font-style: normal;
+}
+
+.dashboard-two-buttons--single {
+  grid-template-columns: 1fr;
+}
+
+/* Add Result (orange) and Review Result (blue), as on My Games. */
+.dashboard-result-button {
+  min-height: 40px;
+  border: 1px solid #e2e6ec;
+  border-radius: 999px;
+  background: #f7f8fa;
+  color: #4b5262;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+}
+
+.dashboard-result-button--add {
+  border-color: #f58220;
+  background: #f58220;
+  color: #ffffff;
+}
+
+.dashboard-result-button--review {
+  border-color: #315b9e;
+  background: #315b9e;
+  color: #ffffff;
+}
+
+.last-game-empty {
+  margin: 0;
+  color: #73798a;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* Keep "Wednesday 9 Dec" on one line next to the host. */
+.game-time strong {
+  white-space: nowrap;
+}
+
+/* Upcoming game: the game's name on one line (cut off with ...), then who
+   hosts it, then your role and the format. */
+.game-person .upcoming-title {
+  overflow: hidden;
+  font-size: 17px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.game-person .upcoming-byline {
+  overflow: hidden;
+  color: #4b5262;
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.game-person .upcoming-tags {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  color: #73798a;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.game-person .upcoming-format {
+  min-width: 0;
+  overflow: hidden;
+  color: #73798a;
+  font-size: 11px;
+  text-overflow: ellipsis;
+}
+
+/* Upcoming game: the My Games date block, then one column of text: the
+   game's name, when, and who hosts it. */
+.upcoming-card .upcoming-main--dated {
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 14px;
+}
+
+.upcoming-card .upcoming-main--dated .game-person {
+  gap: 3px;
+}
+
+.upcoming-card .upcoming-when {
+  color: #315b9e;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.upcoming-card .upcoming-byline {
+  color: #73798a;
+  font-size: 12px;
+  font-weight: 500;
 }

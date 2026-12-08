@@ -13,8 +13,7 @@
   
     color: #202536;
   }
-  
-  
+
   /* ======================================================
      SECONDARY HEADER
      ====================================================== */
@@ -59,8 +58,7 @@
   
     cursor: pointer;
   }
-  
-  
+
   /* ======================================================
      IMAGE
      ====================================================== */
@@ -139,8 +137,7 @@
   
     color: #e2780b;
   }
-  
-  
+
   /* ======================================================
      CONTENT
      ====================================================== */
@@ -153,8 +150,7 @@
   
     padding: 12px 14px 22px;
   }
-  
-  
+
   /* ======================================================
      CARD
      ====================================================== */
@@ -180,8 +176,7 @@
   
     letter-spacing: 0.2px;
   }
-  
-  
+
   /* ======================================================
      DATE + LOCATION
      ====================================================== */
@@ -258,8 +253,7 @@
   .details-chevron {
     color: #73798a;
   }
-  
-  
+
   /* ======================================================
      HOST
      ====================================================== */
@@ -375,8 +369,7 @@
   
     cursor: pointer;
   }
-  
-  
+
   /* ======================================================
      PLAYERS
      ====================================================== */
@@ -473,44 +466,7 @@
   
     font-size: 8px;
   }
-  
-  
-  /* ======================================================
-     WARNING
-     ====================================================== */
-  
-  .details-warning {
-    display: flex;
-  
-    align-items: flex-start;
-  
-    gap: 10px;
-  
-    padding: 13px;
-  
-    border: 1px solid #ffd39b;
-    border-radius: 12px;
-  
-    background: #fff7eb;
-  
-    color: #73798a;
-  }
-  
-  .details-warning svg {
-    flex-shrink: 0;
-  
-    color: #f0b000;
-  }
-  
-  .details-warning p {
-    margin: 0;
-  
-    font-size: 9px;
-  
-    line-height: 1.45;
-  }
-  
-  
+
   /* ======================================================
      REQUEST
      ====================================================== */
@@ -544,3 +500,326 @@
   .details-request-button:active {
     transform: scale(0.99);
   }
+
+/* ======================================================
+   TITLE, STATUS AND READABILITY
+   ====================================================== */
+
+.game-details-loading {
+  margin: 0;
+  padding: 16px;
+  font-size: 13px;
+}
+
+.details-title-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.details-title-card h2 {
+  margin: 0;
+  color: #202536;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.details-status-pill {
+  flex-shrink: 0;
+  padding: 5px 11px;
+  border-radius: 12px;
+  background: #eef0f4;
+  color: #5d6577;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.details-status-pill.status-open {
+  background: #e3f5e7;
+  color: #2f8a45;
+}
+
+.details-status-pill.status-full {
+  background: #fff2dd;
+  color: #e2780b;
+}
+
+.details-status-pill.status-cancelled {
+  background: #fde8e8;
+  color: #c53030;
+}
+
+.details-format-badge,
+.details-style-badge {
+  font-size: 11px;
+}
+
+.details-section-label {
+  font-size: 11px;
+}
+
+.details-info-text strong {
+  font-size: 14px;
+}
+
+.details-info-text span {
+  font-size: 12px;
+}
+
+.details-host-info > strong {
+  font-size: 15px;
+}
+
+.details-host-rating,
+.details-player-count,
+.details-reliability-row > strong {
+  font-size: 11px;
+}
+
+.details-profile-button {
+  font-size: 12px;
+}
+
+.details-player > strong {
+  font-size: 11px;
+}
+
+.details-host-badge,
+.details-open-text {
+  font-size: 10px;
+}
+
+.details-withdraw-button {
+  border: 1.5px solid #f58220;
+  background: white;
+  color: #f58220;
+}
+
+.details-withdraw-button:hover {
+  background: #fff7ef;
+}
+
+.details-invite-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.details-invite-actions p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.details-player-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 6px;
+  overflow: visible;
+}
+
+.details-player {
+  min-width: 0;
+}
+
+.details-player > strong {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ======================================================
+   NOTES, MAPS LINK, STATUS NOTE, EMPTY STATE
+   ====================================================== */
+
+.details-status-pill.status-completed {
+  background: #eef4ff;
+  color: #315b9e;
+}
+
+.details-maps-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  color: #315b9e;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.details-notes {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 10px;
+  color: #4b5262;
+}
+
+.details-notes svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #315b9e;
+}
+
+.details-notes p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Players are buttons (they open the profile): drop the button look. */
+button.details-player {
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.details-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 16px;
+  padding: 32px 20px;
+  border-radius: 18px;
+  background: #ffffff;
+  color: #73798a;
+  text-align: center;
+}
+
+.details-empty-state svg {
+  color: #e2780b;
+}
+
+.details-empty-state p {
+  margin: 0;
+  color: #202536;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.details-empty-state .details-profile-button {
+  width: auto;
+  padding: 0 20px;
+}
+
+.details-match-button {
+  height: 48px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #294b87;
+}
+
+/* Invitations */
+.details-private-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 11px;
+  border-radius: 18px;
+  background: rgba(32, 37, 54, 0.75);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.details-player--invited .details-player-avatar {
+  border: 2px dashed #9db8e3;
+  background: #eef4ff;
+  color: #315b9e;
+}
+
+.details-invited-badge {
+  padding: 2px 7px;
+  border-radius: 10px;
+  background: #eef4ff;
+  color: #315b9e;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* Invitation prompt for the invited player: a card like the others. */
+.details-invite-actions {
+  padding: 16px;
+  border: 1px solid #c9dbf7;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
+}
+
+.details-invite-actions p {
+  color: #294b87;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.details-invite-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.details-invite-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #eef4ff;
+  color: #315b9e;
+}
+
+.details-invite-head strong {
+  display: block;
+  margin-bottom: 3px;
+  color: #202536;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.details-invite-actions .details-invite-head p {
+  color: #4b5262;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+/* Inside the invitation card the grid gap spaces the buttons. */
+.details-invite-actions .details-profile-button {
+  height: 44px;
+  margin-top: 0;
+}
+
+/* A played game's results, at the top of the page. */
+.details-results {
+  display: grid;
+  gap: 10px;
+  scroll-margin-top: calc(var(--top-bar-h) + 70px);
+}
+
+.details-results > .details-section-label {
+  padding: 2px 2px 0;
+}
+
+.details-no-result p {
+  margin: 0 0 4px;
+  color: #202536;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.details-no-result span {
+  color: #73798a;
+  font-size: 12px;
+}
+
+/* Second line of the cancelled notice. */
+.details-cancelled-reason {
+  font-weight: 500;
+}

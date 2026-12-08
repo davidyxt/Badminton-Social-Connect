@@ -28,6 +28,7 @@ import MatchDetailsPage from "./pages/MatchDetailsPage";
 import RecordResultPage from "./pages/RecordResultPage";
 import ResultSubmittedPage from "./pages/ResultSubmittedPage";
 import ResultConfirmedPage from "./pages/ResultConfirmedPage";
+import MyGamesPage from "./pages/MyGamesPage";
 
 import AuthenticatedLayout from "./layouts/AuthenticatedLayout";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
@@ -92,6 +93,11 @@ function App() {
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/players/:playerId" element={<PlayerProfilePage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
+            <Route path="/my-games" element={<MyGamesPage />} />
+            <Route
+              path="/history"
+              element={<Navigate to="/my-games?tab=past" replace />}
+            />
             <Route
               path="/play-requests/:requestId"
               element={<PlayRequestPage />}
