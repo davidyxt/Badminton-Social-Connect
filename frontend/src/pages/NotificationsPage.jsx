@@ -1,75 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  CheckCircle2,
-  ClipboardList,
-  Trophy,
-  AlarmClock,
-  XCircle,
-  CircleDot,
-  BarChart3,
-  BellOff,
-} from "lucide-react";
+import { BellOff } from "lucide-react";
 import * as api from "../services/badmintonApi";
+import { getNotificationIcon, notificationPath } from "../utils/notifications";
 import "../styles/NotificationsPage.css";
-
-function getNotificationIcon(type) {
-  if (
-    [
-      "join_request",
-      "request_accepted",
-      "match_invite",
-      "invite_accepted",
-    ].includes(type)
-  )
-    return CheckCircle2;
-  if (["result_submitted", "result_confirmed", "result_expired"].includes(type))
-    return ClipboardList;
-  if (type === "league_update") return Trophy;
-  if (type === "match_reminder") return AlarmClock;
-  if (
-    [
-      "request_declined",
-      "request_withdrawn",
-      "invite_declined",
-      "game_cancelled",
-      "game_removed",
-    ].includes(type)
-  )
-    return XCircle;
-  if (String(type || "").startsWith("rating")) return BarChart3;
-  return CircleDot;
-}
-
-function notificationPath(n) {
-  // The organiser reviews all requests attached to this game post.
-  if (
-    [
-      "join_request",
-      "request_withdrawn",
-      "invite_declined",
-      "invite_accepted",
-    ].includes(n.type) &&
-    n.postId
-  )
-    return `/play-requests/${n.postId}`;
-  if (
-    [
-      "result_submitted",
-      "result_confirmed",
-      "result_expired",
-      "dispute_update",
-      "match_reminder",
-    ].includes(n.type) &&
-    n.matchId
-  )
-    return `/matches/${n.matchId}`;
-  if (n.type === "request_accepted" && n.matchId)
-    return `/matches/${n.matchId}`;
-  if (n.postId) return `/games/${n.postId}`;
-  if (n.matchId) return `/matches/${n.matchId}`;
-  return null;
-}
+import Notice from "../components/common/Notice";
 
 function NotificationsPage() {
   const navigate = useNavigate();
@@ -149,11 +84,7 @@ function NotificationsPage() {
 
   return (
     <div className="notifications-page">
-      {loadError && (
-        <p role="alert" style={{ padding: "10px 18px", color: "#b42318" }}>
-          {loadError}
-        </p>
-      )}
+      <Notice inset>{loadError}</Notice>
       <header className="notifications-header">
         <h1>Notifications</h1>
         {notifications.length > 0 && (
