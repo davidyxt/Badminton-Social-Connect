@@ -1,16 +1,24 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 /*
-  Fixed bar heights. The safe-area insets are 0 in a normal browser tab and
-  cover the notch / home indicator when the app runs full screen (home
-  screen PWA, or a native wrapper later). viewport-fit=cover in index.html
-  turns them on.
+  Fixed bar heights. viewport-fit=cover in index.html turns the safe-area
+  insets on: they keep content clear of the notch and the home indicator.
+  The bottom one only applies when the app runs full screen (home screen
+  PWA): in a browser tab, Safari's toolbar already sits below the page.
+  The bottom nav is kept compact (60px, like a native tab bar) because iOS
+  26 Safari adds its own strip under the page for its floating toolbar.
 */
 :root {
   --safe-top: env(safe-area-inset-top, 0px);
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-bottom: 0px;
   --top-bar-h: calc(62px + var(--safe-top));
-  --bottom-nav-h: calc(78px + var(--safe-bottom));
+  --bottom-nav-h: calc(60px + var(--safe-bottom));
+}
+
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  :root {
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
 }
 
 * {
@@ -57,14 +65,17 @@ body {
 /*
   iOS Safari gives date/time inputs a built-in minimum width and centred
   text, so they overflow their column and do not line up with other
-  fields. Let them shrink to the column like a text input.
+  fields. Let them shrink to the column like a text input. Without the
+  native appearance the value sits at the top of the box, so flex centres
+  it vertically whatever height each page gives the field.
 */
 input[type="date"],
 input[type="time"],
 input[type="datetime-local"] {
   -webkit-appearance: none;
   appearance: none;
-  display: block;
+  display: flex;
+  align-items: center;
   min-width: 0;
   max-width: 100%;
 }
@@ -72,4 +83,18 @@ input[type="datetime-local"] {
 input::-webkit-date-and-time-value {
   min-height: 1.2em;
   text-align: left;
+}
+
+/*
+  iOS Safari zooms the page in when a field with text under 16px gets
+  focus, and it stays zoomed. Phone-sized screens get 16px fields. The
+  small filter drop-downs (Find Games, Mini Leagues) are not in a form and
+  keep their compact pill size.
+*/
+@media (max-width: 700px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  form select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
