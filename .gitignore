@@ -2,3 +2,5 @@
 # outside Git (items-to-confirm 7).
 docs/*.docx
 docs/*.xlsx
+brag*/
+brag*.md
