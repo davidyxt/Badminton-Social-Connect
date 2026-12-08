@@ -1,0 +1,72 @@
+/* 8 columns: the part label, then Monday to Sunday. Rows use display:
+   contents so their cells sit in the same grid as the day headers. */
+.availability-grid {
+  display: grid;
+  grid-template-columns: 74px repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  align-items: center;
+}
+
+.availability-row {
+  display: contents;
+}
+
+.availability-day {
+  color: #8a91a1;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.availability-part {
+  color: #4b5262;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.availability-part-short {
+  display: none;
+}
+
+.availability-cell {
+  height: 26px;
+  padding: 0;
+  border: 1px solid #e5e8ee;
+  border-radius: 8px;
+  background: #f5f7fa;
+}
+
+.availability-cell.on {
+  border-color: #315b9e;
+  background: #315b9e;
+}
+
+.availability-grid--edit .availability-cell {
+  height: 34px;
+  cursor: pointer;
+}
+
+.availability-grid--edit .availability-cell:not(.on):hover {
+  border-color: #9db8e3;
+}
+
+.availability-grid--edit .availability-cell:focus-visible {
+  outline: 3px solid rgba(49, 91, 158, 0.3);
+  outline-offset: 1px;
+}
+
+/* Narrow phones: short part labels so the cells keep a usable size. */
+@media (max-width: 360px) {
+  .availability-grid {
+    grid-template-columns: 34px repeat(7, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .availability-part-long {
+    display: none;
+  }
+
+  .availability-part-short {
+    display: inline;
+  }
+}
