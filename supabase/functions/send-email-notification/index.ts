@@ -38,6 +38,7 @@ const SUBJECTS: Record<string, string> = {
   match_invite: "You've been invited to a game",
   invite_accepted: "Your invitation was accepted",
   invite_declined: "Your invitation was declined",
+  rating_update: "Your singles rating has been updated",
 };
 
 const json = (body: unknown, status = 200) =>
@@ -51,6 +52,7 @@ const escapeHtml = (s: string) =>
     .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
 function linkFor(n: Notification, appUrl: string): string {
+  if (n.type === "rating_update") return `${appUrl}/rankings`;
   if (n.match_id) return `${appUrl}/matches/${n.match_id}`;
   if (n.post_id && n.type !== "game_removed") return `${appUrl}/games/${n.post_id}`;
   return `${appUrl}/notifications`;
