@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Rebuild the API specs from the running local stack, so they always match
-what the frontend can call:
-  * docs/badminton-social-connect-api_v1.2.yaml, everything, with the
-    design's not-yet-built endpoints tagged Planned;
-  * docs/badminton-social-connect-api_implemented-playerBE1.yaml, only what is built.
+"""Rebuild docs/openapi.yaml from the running local stack, so it always
+matches what the frontend can call. It holds only what is built.
 
     npx supabase db reset                      # migrations + dev seed
     python3 supabase/scripts/build_openapi.py
+
+A new public SQL function must be added to RPCS below, or the script stops
+and names it. Only read functions get sample calls, so running it does not
+change data.
 
 What comes from where:
   * Table endpoints: columns, types, allowed values (check constraints),
@@ -16,8 +17,8 @@ What comes from where:
     the description from its COMMENT, the errors from the `raise exception`
     lines in it and the private helpers it calls, and the response schema
     inferred from real calls made as the dev seed accounts, with an example.
-  * Endpoints the original design describes but nobody has built yet are
-    kept, tagged "Planned".
+  * The previous docs/openapi.yaml supplies the fixed parts (info, servers,
+    security schemes, shared parameters).
 
 Needs: the supabase CLI, psql and ruby (for YAML), all already used by the
 other scripts.
@@ -33,10 +34,8 @@ from collections import OrderedDict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SPEC = ROOT / "docs" / "badminton-social-connect-api_v1.2.yaml"
-# The same, with only what has been built: no Planned endpoints.
-BUILT_SPEC = ROOT / "docs" / "badminton-social-connect-api_implemented-playerBE1.yaml"
-VERSION = "0.4.0"
+SPEC = ROOT / "docs" / "openapi.yaml"
+VERSION = "0.5.0"
 
 # ---------------------------------------------------------------------------
 # Local stack
@@ -414,6 +413,9 @@ RPCS = OrderedDict([
     ("invite_player", ("Request Game", None, [])),
     ("accept_invite", ("Request Game", None, [])),
     ("decline_invite", ("Request Game", None, [])),
+    ("invite_to_game", ("Request Game", None, [])),
+    ("withdraw_invite", ("Request Game", None, [])),
+    ("get_my_game_history", ("Games", "GameHistoryEntry", [("alice", {})])),
     ("cancel_game_post", ("Games", None, [])),
     ("delete_game_post", ("Games", None, [])),
     ("search_players", ("Players", "PlayerCard", [("alice", {"p_limit": 50})])),
@@ -792,12 +794,7 @@ def main():
               "# Built by supabase/scripts/build_openapi.py from the running local stack. Do not edit by\n"
               "# hand: change the function COMMENT or the script, then run it again.\n"
               "# Open in https://editor.swagger.io or any OpenAPI 3.0 viewer.\n")
-    SPEC.write_text(header + ruby_yaml_dump(spec).replace("---\n", "", 1))
     write_built_only(spec, header)
-    built = sum(1 for ops in paths.values() for op in ops.values() if isinstance(op, dict) and op.get("x-status") != "planned")
-    planned = sum(1 for ops in paths.values() for op in ops.values() if isinstance(op, dict) and op.get("x-status") == "planned")
-    print(f"Wrote {SPEC.relative_to(ROOT)}: {built} built operations, {planned} planned, "
-          f"{len(components)} schemas.")
 
 
 def write_built_only(spec, header):
@@ -827,16 +824,10 @@ def write_built_only(spec, header):
             if isinstance(op, dict) and op.get("tags")}
     built["tags"] = [t for t in built["tags"] if t["name"] in used]
     built["x-realtime-channels"] = [c for c in built["x-realtime-channels"] if c.get("status") == "built"]
-    built["info"]["title"] = built["info"]["title"] + " (implemented)"
-    built["info"]["description"] = built["info"]["description"].replace(
-        "Endpoints the original design describes\nbut nobody has built yet are tagged **Planned (not built yet)**.",
-        "This file has only what is built; the full spec, with the design's Planned\nendpoints, is "
-        "`badminton-social-connect-api_v1.2.yaml`.")
-    BUILT_SPEC.write_text(header.replace("API specification (OpenAPI 3.0)",
-                                         "API specification, implemented endpoints only (OpenAPI 3.0)")
-                          + ruby_yaml_dump(built).replace("---\n", "", 1))
+    built["info"]["title"] = re.sub(r"\s*\(implemented\)$", "", built["info"]["title"])
+    SPEC.write_text(header + ruby_yaml_dump(built).replace("---\n", "", 1))
     n = sum(1 for ops in built["paths"].values() for op in ops.values() if isinstance(op, dict))
-    print(f"Wrote {BUILT_SPEC.relative_to(ROOT)}: {n} operations, {len(keep)} schemas.")
+    print(f"Wrote {SPEC.relative_to(ROOT)}: {n} operations, {len(keep)} schemas.")
 
 
 DESCRIPTION = """\
@@ -850,10 +841,9 @@ How the frontend talks to the backend. Everything goes through the Supabase clie
   with `p_`. Screen functions return camelCase JSON shaped for the screen, e.g. `get_game_details`
   returns what the Game Details page renders.
 
-Version 0.3.0 (2026-10-08) is built from the running backend by `supabase/scripts/build_openapi.py`:
-every table, column, allowed value and function parameter is what the database has; every response
-schema and example comes from a real call as a dev seed account. Endpoints the original design describes
-but nobody has built yet are tagged **Planned (not built yet)**.
+Built from the running backend by `supabase/scripts/build_openapi.py`: every table, column, allowed
+value and function parameter is what the database has; every response schema and example comes from a
+real call as a dev seed account. Only what is built is listed.
 
 **Errors.** Every error is `{ code, message, details, hint }`. `code` is the Postgres error code:
 `42501` not allowed, `23514` a rule was broken, `23505` already done or taken, `22023` an invalid value.

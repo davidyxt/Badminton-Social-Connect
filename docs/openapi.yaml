@@ -1,11 +1,11 @@
-# Badminton Social Connect — API specification, implemented endpoints only (OpenAPI 3.0)
+# Badminton Social Connect — API specification (OpenAPI 3.0)
 # Built by supabase/scripts/build_openapi.py from the running local stack. Do not edit by
 # hand: change the function COMMENT or the script, then run it again.
 # Open in https://editor.swagger.io or any OpenAPI 3.0 viewer.
 openapi: 3.0.3
 info:
-  title: Badminton Social Connect API (implemented)
-  version: 0.4.0
+  title: Badminton Social Connect API
+  version: 0.5.0
   description: |
     How the frontend talks to the backend. Everything goes through the Supabase client:
 
@@ -17,10 +17,9 @@ info:
       with `p_`. Screen functions return camelCase JSON shaped for the screen, e.g. `get_game_details`
       returns what the Game Details page renders.
 
-    Version 0.3.0 (2026-10-08) is built from the running backend by `supabase/scripts/build_openapi.py`:
-    every table, column, allowed value and function parameter is what the database has; every response
-    schema and example comes from a real call as a dev seed account. This file has only what is built; the full spec, with the design's Planned
-    endpoints, is `badminton-social-connect-api_v1.2.yaml`.
+    Built from the running backend by `supabase/scripts/build_openapi.py`: every table, column, allowed
+    value and function parameter is what the database has; every response schema and example comes from a
+    real call as a dev seed account. Only what is built is listed.
 
     **Errors.** Every error is `{ code, message, details, hint }`. `code` is the Postgres error code:
     `42501` not allowed, `23514` a rule was broken, `23505` already done or taken, `22023` an invalid value.
@@ -814,6 +813,7 @@ paths:
       description: |-
         Row Level Security decides which rows each player can see or change:
 
+        - (restrictive) full and invite-only games are private [read]
         - (restrictive) hidden from players blocked by an organiser or playe [read]
         - (restrictive) invitations are private to the two players [read]
         - organiser, group rep or admin edits [update]
@@ -846,6 +846,7 @@ paths:
       description: |-
         Row Level Security decides which rows each player can see or change:
 
+        - (restrictive) full and invite-only games are private [read]
         - (restrictive) hidden from players blocked by an organiser or playe [read]
         - (restrictive) invitations are private to the two players [read]
         - organiser, group rep or admin edits [update]
@@ -882,6 +883,7 @@ paths:
       description: |-
         Row Level Security decides which rows each player can see or change:
 
+        - (restrictive) full and invite-only games are private [read]
         - (restrictive) hidden from players blocked by an organiser or playe [read]
         - (restrictive) invitations are private to the two players [read]
         - organiser, group rep or admin edits [update]
@@ -3036,7 +3038,7 @@ paths:
                 firstName: Alice
                 nextGames:
                 - id: 00000000-0000-0000-0000-00000000b001
-                  date: Thu, 15 Oct
+                  date: Tue, 22 Dec
                   host:
                     id: 00000000-0000-0000-0000-00000000a001
                     name: alice
@@ -3050,7 +3052,7 @@ paths:
                   style: Social
                   title: Friday Night Doubles
                   venue: Melbourne Sports and Aquatic Centre@ MSAC
-                  endsAt: '2026-10-15T08:30:00+00:00'
+                  endsAt: '2026-12-22T08:30:00+00:00'
                   format: Doubles
                   myRole: host
                   status: open
@@ -3061,12 +3063,15 @@ paths:
                   isInvite: false
                   location: Melbourne Sports and Aquatic Centre@ MSAC, Albert Park
                   myStatus: accepted
-                  startsAt: '2026-10-15T07:00:00+00:00'
+                  startsAt: '2026-12-22T07:00:00+00:00'
                   maxPlayers: 4
+                  visibility: public
                   playerCount: 3
+                  invitedCount: 0
                   durationMinutes: 90
+                  pendingRequests: 2
                 - id: 00000000-0000-0000-0000-00000000b004
-                  date: Mon, 19 Oct
+                  date: Sat, 26 Dec
                   host:
                     id: 00000000-0000-0000-0000-00000000c001
                     name: Smash Group
@@ -3078,7 +3083,7 @@ paths:
                   style: Social
                   title: Smash Group social night
                   venue: Melbourne University Badminton Club
-                  endsAt: '2026-10-19T10:00:00+00:00'
+                  endsAt: '2026-12-26T10:00:00+00:00'
                   format: Doubles
                   myRole: host
                   status: open
@@ -3089,10 +3094,13 @@ paths:
                   isInvite: false
                   location: Melbourne University Badminton Club, Parkville
                   myStatus: accepted
-                  startsAt: '2026-10-19T08:00:00+00:00'
+                  startsAt: '2026-12-26T08:00:00+00:00'
                   maxPlayers: 8
+                  visibility: public
                   playerCount: 2
+                  invitedCount: 0
                   durationMinutes: 120
+                  pendingRequests: 0
                 ratingCard:
                   band: Intermediate
                   wins: 15
@@ -3109,7 +3117,7 @@ paths:
                   rankState: VIC
                   stateRank: 11
                   ratingFormat: singles
-                  ratingsUpdatedAt: '2026-10-13T02:52:54.805627+00:00'
+                  ratingsUpdatedAt: '2026-12-20T07:48:08.977204+00:00'
                   ratingChangeThisMonth: 22
                 registered: true
                 greetingName: Alice Nguyen
@@ -3148,7 +3156,7 @@ paths:
                 suburb: Carlton
                 noShows: 0
                 initials: AN
-                joinedAt: '2026-07-15T02:52:54.609125+00:00'
+                joinedAt: '2026-09-21T07:48:08.784253+00:00'
                 lastName: Nguyen
                 location: Carlton area · VIC
                 username: alice
@@ -3171,7 +3179,7 @@ paths:
                   rankState: VIC
                   stateRank: 11
                   ratingFormat: singles
-                  ratingsUpdatedAt: '2026-10-13T02:52:54.805627+00:00'
+                  ratingsUpdatedAt: '2026-12-20T07:48:08.977204+00:00'
                   ratingChangeThisMonth: 22
                 gamesPlayed: 5
                 reliability: 100
@@ -3344,7 +3352,7 @@ paths:
                   summary: All my upcoming games
                   value:
                   - id: 00000000-0000-0000-0000-00000000b001
-                    date: Thu, 15 Oct
+                    date: Tue, 22 Dec
                     host:
                       id: 00000000-0000-0000-0000-00000000a001
                       name: alice
@@ -3358,7 +3366,7 @@ paths:
                     style: Social
                     title: Friday Night Doubles
                     venue: Melbourne Sports and Aquatic Centre@ MSAC
-                    endsAt: '2026-10-15T08:30:00+00:00'
+                    endsAt: '2026-12-22T08:30:00+00:00'
                     format: Doubles
                     myRole: host
                     status: open
@@ -3369,12 +3377,15 @@ paths:
                     isInvite: false
                     location: Melbourne Sports and Aquatic Centre@ MSAC, Albert Park
                     myStatus: accepted
-                    startsAt: '2026-10-15T07:00:00+00:00'
+                    startsAt: '2026-12-22T07:00:00+00:00'
                     maxPlayers: 4
+                    visibility: public
                     playerCount: 3
+                    invitedCount: 0
                     durationMinutes: 90
+                    pendingRequests: 2
                   - id: 00000000-0000-0000-0000-00000000b004
-                    date: Mon, 19 Oct
+                    date: Sat, 26 Dec
                     host:
                       id: 00000000-0000-0000-0000-00000000c001
                       name: Smash Group
@@ -3386,7 +3397,7 @@ paths:
                     style: Social
                     title: Smash Group social night
                     venue: Melbourne University Badminton Club
-                    endsAt: '2026-10-19T10:00:00+00:00'
+                    endsAt: '2026-12-26T10:00:00+00:00'
                     format: Doubles
                     myRole: host
                     status: open
@@ -3397,15 +3408,18 @@ paths:
                     isInvite: false
                     location: Melbourne University Badminton Club, Parkville
                     myStatus: accepted
-                    startsAt: '2026-10-19T08:00:00+00:00'
+                    startsAt: '2026-12-26T08:00:00+00:00'
                     maxPlayers: 8
+                    visibility: public
                     playerCount: 2
+                    invitedCount: 0
                     durationMinutes: 120
+                    pendingRequests: 0
                 organised:
                   summary: Organised by me
                   value:
                   - id: 00000000-0000-0000-0000-00000000b001
-                    date: Thu, 15 Oct
+                    date: Tue, 22 Dec
                     host:
                       id: 00000000-0000-0000-0000-00000000a001
                       name: alice
@@ -3419,7 +3433,7 @@ paths:
                     style: Social
                     title: Friday Night Doubles
                     venue: Melbourne Sports and Aquatic Centre@ MSAC
-                    endsAt: '2026-10-15T08:30:00+00:00'
+                    endsAt: '2026-12-22T08:30:00+00:00'
                     format: Doubles
                     myRole: host
                     status: open
@@ -3430,12 +3444,15 @@ paths:
                     isInvite: false
                     location: Melbourne Sports and Aquatic Centre@ MSAC, Albert Park
                     myStatus: accepted
-                    startsAt: '2026-10-15T07:00:00+00:00'
+                    startsAt: '2026-12-22T07:00:00+00:00'
                     maxPlayers: 4
+                    visibility: public
                     playerCount: 3
+                    invitedCount: 0
                     durationMinutes: 90
+                    pendingRequests: 2
                   - id: 00000000-0000-0000-0000-00000000b004
-                    date: Mon, 19 Oct
+                    date: Sat, 26 Dec
                     host:
                       id: 00000000-0000-0000-0000-00000000c001
                       name: Smash Group
@@ -3447,7 +3464,7 @@ paths:
                     style: Social
                     title: Smash Group social night
                     venue: Melbourne University Badminton Club
-                    endsAt: '2026-10-19T10:00:00+00:00'
+                    endsAt: '2026-12-26T10:00:00+00:00'
                     format: Doubles
                     myRole: host
                     status: open
@@ -3458,15 +3475,18 @@ paths:
                     isInvite: false
                     location: Melbourne University Badminton Club, Parkville
                     myStatus: accepted
-                    startsAt: '2026-10-19T08:00:00+00:00'
+                    startsAt: '2026-12-26T08:00:00+00:00'
                     maxPlayers: 8
+                    visibility: public
                     playerCount: 2
+                    invitedCount: 0
                     durationMinutes: 120
+                    pendingRequests: 0
                 past:
                   summary: My past games
                   value:
                   - id: 00000000-0000-0000-0000-00000000c108
-                    date: Sun, 11 Oct
+                    date: Fri, 18 Dec
                     host:
                       id: 00000000-0000-0000-0000-00000000a002
                       name: bob
@@ -3480,7 +3500,7 @@ paths:
                     style: Social
                     title: Evening singles
                     venue: Melbourne Badminton Centre
-                    endsAt: '2026-10-11T09:00:00+00:00'
+                    endsAt: '2026-12-18T09:00:00+00:00'
                     format: Singles
                     myRole: player
                     status: completed
@@ -3491,12 +3511,15 @@ paths:
                     isInvite: false
                     location: Melbourne Badminton Centre, Blackburn North
                     myStatus: accepted
-                    startsAt: '2026-10-11T08:00:00+00:00'
+                    startsAt: '2026-12-18T08:00:00+00:00'
                     maxPlayers: 2
+                    visibility: public
                     playerCount: 2
+                    invitedCount: 0
                     durationMinutes: 60
+                    pendingRequests: 
                   - id: 00000000-0000-0000-0000-00000000c106
-                    date: Thu, 8 Oct
+                    date: Tue, 15 Dec
                     host:
                       id: 00000000-0000-0000-0000-00000000a001
                       name: alice
@@ -3510,7 +3533,7 @@ paths:
                     style: Competitive
                     title: 'Spring ladder: round 3'
                     venue: Melbourne Sports and Aquatic Centre@ MSAC
-                    endsAt: '2026-10-08T08:00:00+00:00'
+                    endsAt: '2026-12-15T08:00:00+00:00'
                     format: Singles
                     myRole: host
                     status: completed
@@ -3521,10 +3544,13 @@ paths:
                     isInvite: false
                     location: Melbourne Sports and Aquatic Centre@ MSAC, Albert Park
                     myStatus: accepted
-                    startsAt: '2026-10-08T07:00:00+00:00'
+                    startsAt: '2026-12-15T07:00:00+00:00'
                     maxPlayers: 2
+                    visibility: public
                     playerCount: 2
+                    invitedCount: 0
                     durationMinutes: 60
+                    pendingRequests: 0
         '400':
           "$ref": "#/components/responses/RuleBroken"
         '401':
@@ -3635,7 +3661,7 @@ paths:
                 items:
                   "$ref": "#/components/schemas/VenueOption"
               example:
-              - id: b262557a-8f6f-4f41-876d-22cfe11e054c
+              - id: 2cdd664d-6635-4cd4-9e97-559797ee7dba
                 name: Badminton Court
                 label: Badminton Court — Wantirna VIC
                 state: VIC
@@ -3643,7 +3669,7 @@ paths:
                 address: Badminton Ct, Wantirna VIC 3152
                 mapsUrl: https://www.google.com/maps/search/?api=1&query=-37.849473,145.230175
                 postcode: '3152'
-              - id: f96fee7b-25ca-4588-9b27-209e52baf331
+              - id: 29795afb-c2b8-45fc-be6f-154965af4f2c
                 name: Badminton Court
                 label: Badminton Court — Marshall VIC
                 state: VIC
@@ -3691,7 +3717,7 @@ paths:
                   "$ref": "#/components/schemas/GameCard"
               example:
               - id: 00000000-0000-0000-0000-00000000b001
-                date: Thu, 15 Oct
+                date: Tue, 22 Dec
                 host:
                   id: 00000000-0000-0000-0000-00000000a001
                   name: alice
@@ -3705,7 +3731,7 @@ paths:
                 style: Social
                 title: Friday Night Doubles
                 venue: Melbourne Sports and Aquatic Centre@ MSAC
-                endsAt: '2026-10-15T08:30:00+00:00'
+                endsAt: '2026-12-22T08:30:00+00:00'
                 format: Doubles
                 status: open
                 suburb: Albert Park
@@ -3715,12 +3741,15 @@ paths:
                 isInvite: false
                 location: Melbourne Sports and Aquatic Centre@ MSAC, Albert Park
                 myStatus: accepted
-                startsAt: '2026-10-15T07:00:00+00:00'
+                startsAt: '2026-12-22T07:00:00+00:00'
                 maxPlayers: 4
+                visibility: public
                 playerCount: 3
+                invitedCount: 0
                 durationMinutes: 90
+                pendingRequests: 2
               - id: 00000000-0000-0000-0000-00000000b002
-                date: Fri, 16 Oct
+                date: Wed, 23 Dec
                 host:
                   id: 00000000-0000-0000-0000-00000000a002
                   name: bob
@@ -3734,7 +3763,7 @@ paths:
                 style: Social
                 title: Badminton game
                 venue: Melbourne Badminton Centre
-                endsAt: '2026-10-16T00:00:00+00:00'
+                endsAt: '2026-12-23T00:00:00+00:00'
                 format: Singles
                 status: open
                 suburb: Blackburn North
@@ -3744,10 +3773,13 @@ paths:
                 isInvite: false
                 location: Melbourne Badminton Centre, Blackburn North
                 myStatus: 
-                startsAt: '2026-10-15T23:00:00+00:00'
+                startsAt: '2026-12-22T23:00:00+00:00'
                 maxPlayers: 2
+                visibility: public
                 playerCount: 1
+                invitedCount: 0
                 durationMinutes: 60
+                pendingRequests: 
         '401':
           "$ref": "#/components/responses/Unauthorized"
       requestBody:
@@ -3798,7 +3830,7 @@ paths:
                   summary: A game the caller asked to join
                   value:
                     id: 00000000-0000-0000-0000-00000000b001
-                    date: Thu, 15 Oct
+                    date: Tue, 22 Dec
                     host:
                       id: 00000000-0000-0000-0000-00000000a001
                       name: alice
@@ -3816,7 +3848,7 @@ paths:
                     style: Social
                     title: Friday Night Doubles
                     venue: Melbourne Sports and Aquatic Centre@ MSAC
-                    endsAt: '2026-10-15T08:30:00+00:00'
+                    endsAt: '2026-12-22T08:30:00+00:00'
                     format: Doubles
                     invite: 
                     status: open
@@ -3829,6 +3861,7 @@ paths:
                       host: true
                       name: alice
                       noShow: false
+                      invited: false
                       initials: AL
                       isBlocked: false
                       isDeleted: false
@@ -3837,6 +3870,7 @@ paths:
                       host: false
                       name: carol
                       noShow: false
+                      invited: false
                       initials: CA
                       isBlocked: false
                       isDeleted: false
@@ -3845,30 +3879,36 @@ paths:
                       host: false
                       name: erin
                       noShow: false
+                      invited: false
                       initials: ER
                       isBlocked: false
                       isDeleted: false
                       profileImageUrl: 
-                    venueId: f2f297f2-c6fa-4e34-9ce7-6916ff4b848a
+                    venueId: 358af0b7-ea37-4b5e-bfc6-455a21c537b6
                     duration: 90 mins
                     imageUrl: 
                     isInvite: false
                     location: Melbourne Sports and Aquatic Centre@ MSAC
                     myStatus: pending
-                    startsAt: '2026-10-15T07:00:00+00:00'
+                    startsAt: '2026-12-22T07:00:00+00:00'
                     canManage: false
                     maxPlayers: 4
+                    visibility: public
                     hostActions: 
                     playerCount: 3
                     abilityLevel: intermediate
+                    cancellation: 
+                    invitedCount: 0
                     locationDetail: Albert Park
                     canRecordResult: false
                     durationMinutes: 90
+                    isUnlistedVenue: false
+                    pendingRequests: 
                 groupGame:
                   summary: A group's game
                   value:
                     id: 00000000-0000-0000-0000-00000000b004
-                    date: Mon, 19 Oct
+                    date: Sat, 26 Dec
                     host:
                       id: 00000000-0000-0000-0000-00000000c001
                       name: Smash Group
@@ -3882,7 +3922,7 @@ paths:
                     style: Social
                     title: Smash Group social night
                     venue: Melbourne University Badminton Club
-                    endsAt: '2026-10-19T10:00:00+00:00'
+                    endsAt: '2026-12-26T10:00:00+00:00'
                     format: Doubles
                     invite: 
                     status: open
@@ -3895,6 +3935,7 @@ paths:
                       host: false
                       name: alice
                       noShow: false
+                      invited: false
                       initials: AL
                       isBlocked: false
                       isDeleted: false
@@ -3903,37 +3944,44 @@ paths:
                       host: false
                       name: erin
                       noShow: false
+                      invited: false
                       initials: ER
                       isBlocked: false
                       isDeleted: false
                       profileImageUrl: 
-                    venueId: 5939eb45-f66e-4f1f-9fa9-7053c28af638
+                    venueId: 11e86118-d1ef-492b-8bb3-41c3886eb9aa
                     duration: 120 mins
                     imageUrl: 
                     isInvite: false
                     location: Melbourne University Badminton Club
                     myStatus: accepted
-                    startsAt: '2026-10-19T08:00:00+00:00'
+                    startsAt: '2026-12-26T08:00:00+00:00'
                     canManage: true
                     maxPlayers: 8
+                    visibility: public
                     hostActions:
                       canCancel: true
                       canDelete: false
-                      noShowsOpenAt: '2026-10-19T08:00:00+00:00'
+                      hasPlayers: true
+                      noShowsOpenAt: '2026-12-26T08:00:00+00:00'
                       canMarkNoShows: false
-                      cancelClosesAt: '2026-10-19T04:00:00+00:00'
-                      noShowsCloseAt: '2026-10-21T10:00:00+00:00'
-                      cancelIsLateFrom: '2026-10-18T08:00:00+00:00'
+                      cancelClosesAt: '2026-12-26T04:00:00+00:00'
+                      noShowsCloseAt: '2026-12-28T10:00:00+00:00'
+                      cancelIsLateFrom: '2026-12-25T08:00:00+00:00'
                     playerCount: 2
                     abilityLevel: any
+                    cancellation: 
+                    invitedCount: 0
                     locationDetail: Parkville
                     canRecordResult: false
                     durationMinutes: 120
+                    isUnlistedVenue: false
+                    pendingRequests: 0
                 inviteOrganiser:
                   summary: An invitation (Request Game), the organiser's view
                   value:
                     id: 00000000-0000-0000-0000-00000000b009
-                    date: Sun, 18 Oct
+                    date: Fri, 25 Dec
                     host:
                       id: 00000000-0000-0000-0000-00000000a003
                       name: carol
@@ -3951,7 +3999,7 @@ paths:
                     style: Social
                     title: Singles hit?
                     venue: Melbourne Badminton Centre
-                    endsAt: '2026-10-18T08:00:00+00:00'
+                    endsAt: '2026-12-25T08:00:00+00:00'
                     format: Singles
                     invite:
                       name: ivy
@@ -3969,37 +4017,53 @@ paths:
                       host: true
                       name: carol
                       noShow: false
+                      invited: false
                       initials: CA
                       isBlocked: false
                       isDeleted: false
                       profileImageUrl: 
-                    venueId: 11e40d2d-74ad-4d90-a900-7e576dfca2ae
+                    - id: 00000000-0000-0000-0000-00000000a009
+                      host: false
+                      name: ivy
+                      noShow: false
+                      invited: true
+                      initials: IV
+                      isBlocked: false
+                      isDeleted: false
+                      profileImageUrl: 
+                    venueId: 146a4093-10e3-4457-bcc9-20e00a7697a0
                     duration: 60 mins
                     imageUrl: 
                     isInvite: true
                     location: Melbourne Badminton Centre
                     myStatus: accepted
-                    startsAt: '2026-10-18T07:00:00+00:00'
+                    startsAt: '2026-12-25T07:00:00+00:00'
                     canManage: true
                     maxPlayers: 2
+                    visibility: public
                     hostActions:
                       canCancel: true
                       canDelete: false
-                      noShowsOpenAt: '2026-10-18T07:00:00+00:00'
+                      hasPlayers: true
+                      noShowsOpenAt: '2026-12-25T07:00:00+00:00'
                       canMarkNoShows: false
-                      cancelClosesAt: '2026-10-18T03:00:00+00:00'
-                      noShowsCloseAt: '2026-10-20T08:00:00+00:00'
-                      cancelIsLateFrom: '2026-10-17T07:00:00+00:00'
+                      cancelClosesAt: '2026-12-25T03:00:00+00:00'
+                      noShowsCloseAt: '2026-12-27T08:00:00+00:00'
+                      cancelIsLateFrom: '2026-12-24T07:00:00+00:00'
                     playerCount: 1
                     abilityLevel: any
+                    cancellation: 
+                    invitedCount: 1
                     locationDetail: Blackburn North
                     canRecordResult: false
                     durationMinutes: 60
+                    isUnlistedVenue: false
+                    pendingRequests: 0
                 inviteInvitedPlayer:
                   summary: 'An invitation (Request Game), the invited player''s view: myStatus is invited'
                   value:
                     id: 00000000-0000-0000-0000-00000000b009
-                    date: Sun, 18 Oct
+                    date: Fri, 25 Dec
                     host:
                       id: 00000000-0000-0000-0000-00000000a003
                       name: carol
@@ -4017,7 +4081,7 @@ paths:
                     style: Social
                     title: Singles hit?
                     venue: Melbourne Badminton Centre
-                    endsAt: '2026-10-18T08:00:00+00:00'
+                    endsAt: '2026-12-25T08:00:00+00:00'
                     format: Singles
                     invite:
                       name: ivy
@@ -4035,30 +4099,45 @@ paths:
                       host: true
                       name: carol
                       noShow: false
+                      invited: false
                       initials: CA
                       isBlocked: false
                       isDeleted: false
                       profileImageUrl: 
-                    venueId: 11e40d2d-74ad-4d90-a900-7e576dfca2ae
+                    - id: 00000000-0000-0000-0000-00000000a009
+                      host: false
+                      name: ivy
+                      noShow: false
+                      invited: true
+                      initials: IV
+                      isBlocked: false
+                      isDeleted: false
+                      profileImageUrl: 
+                    venueId: 146a4093-10e3-4457-bcc9-20e00a7697a0
                     duration: 60 mins
                     imageUrl: 
                     isInvite: true
                     location: Melbourne Badminton Centre
                     myStatus: invited
-                    startsAt: '2026-10-18T07:00:00+00:00'
+                    startsAt: '2026-12-25T07:00:00+00:00'
                     canManage: false
                     maxPlayers: 2
+                    visibility: public
                     hostActions: 
                     playerCount: 1
                     abilityLevel: any
+                    cancellation: 
+                    invitedCount: 1
                     locationDetail: Blackburn North
                     canRecordResult: false
                     durationMinutes: 60
+                    isUnlistedVenue: false
+                    pendingRequests: 
                 playedGame:
                   summary: 'A game that has happened, seen by its host: a no-show on the roster, hostActions'
                   value:
                     id: 00000000-0000-0000-0000-00000000c102
-                    date: Sat, 3 Oct
+                    date: Thu, 10 Dec
                     host:
                       id: 00000000-0000-0000-0000-00000000a002
                       name: bob
@@ -4076,7 +4155,7 @@ paths:
                     style: Social
                     title: Clayton doubles
                     venue: Melbourne Badminton Centre
-                    endsAt: '2026-10-03T10:30:00+00:00'
+                    endsAt: '2026-12-10T09:30:00+00:00'
                     format: Doubles
                     invite: 
                     status: completed
@@ -4123,7 +4202,7 @@ paths:
                       gameId: 00000000-0000-0000-0000-00000000c102
                       mySide: a
                       result:
-                        id: ff4f9355-9073-42c5-a64d-c73a0d7266bb
+                        id: f2b7c3b0-9b9c-4518-8fc0-ea7ad6f0444d
                         iWon: false
                         games:
                         - - 18
@@ -4138,8 +4217,8 @@ paths:
                         expiresAt: 
                         canConfirm: false
                         canDispute: false
-                        confirmedAt: '2026-10-03T03:52:54.744091+00:00'
-                        submittedAt: '2026-10-03T02:52:54.744091+00:00'
+                        confirmedAt: '2026-12-10T08:48:08.919164+00:00'
+                        submittedAt: '2026-12-10T07:48:08.919164+00:00'
                         submittedBy:
                           id: 00000000-0000-0000-0000-00000000a003
                           name: carol
@@ -4150,13 +4229,14 @@ paths:
                         verificationStatus: verified
                       matchId: 00000000-0000-0000-0000-00000000d102
                       location: Melbourne Badminton Centre
-                      playedAt: '2026-10-03T09:00:00+00:00'
+                      playedAt: '2026-12-10T08:00:00+00:00'
                       formatValue: doubles
                     players:
                     - id: 00000000-0000-0000-0000-00000000a002
                       host: true
                       name: bob
                       noShow: false
+                      invited: false
                       initials: BO
                       isBlocked: false
                       isDeleted: false
@@ -4165,6 +4245,7 @@ paths:
                       host: false
                       name: alice
                       noShow: false
+                      invited: false
                       initials: AL
                       isBlocked: false
                       isDeleted: false
@@ -4173,6 +4254,7 @@ paths:
                       host: false
                       name: carol
                       noShow: false
+                      invited: false
                       initials: CA
                       isBlocked: false
                       isDeleted: false
@@ -4181,6 +4263,7 @@ paths:
                       host: false
                       name: erin
                       noShow: false
+                      invited: false
                       initials: ER
                       isBlocked: false
                       isDeleted: false
@@ -4189,32 +4272,39 @@ paths:
                       host: false
                       name: dan
                       noShow: true
+                      invited: false
                       initials: DA
                       isBlocked: false
                       isDeleted: false
                       profileImageUrl: 
-                    venueId: 11e40d2d-74ad-4d90-a900-7e576dfca2ae
+                    venueId: 146a4093-10e3-4457-bcc9-20e00a7697a0
                     duration: 90 mins
                     imageUrl: 
                     isInvite: false
                     location: Melbourne Badminton Centre
                     myStatus: accepted
-                    startsAt: '2026-10-03T09:00:00+00:00'
+                    startsAt: '2026-12-10T08:00:00+00:00'
                     canManage: true
                     maxPlayers: 6
+                    visibility: public
                     hostActions:
                       canCancel: false
                       canDelete: false
-                      noShowsOpenAt: '2026-10-03T09:00:00+00:00'
+                      hasPlayers: true
+                      noShowsOpenAt: '2026-12-10T08:00:00+00:00'
                       canMarkNoShows: false
-                      cancelClosesAt: '2026-10-03T05:00:00+00:00'
-                      noShowsCloseAt: '2026-10-05T10:30:00+00:00'
-                      cancelIsLateFrom: '2026-10-02T09:00:00+00:00'
+                      cancelClosesAt: '2026-12-10T04:00:00+00:00'
+                      noShowsCloseAt: '2026-12-12T09:30:00+00:00'
+                      cancelIsLateFrom: '2026-12-09T08:00:00+00:00'
                     playerCount: 4
                     abilityLevel: any
+                    cancellation: 
+                    invitedCount: 0
                     locationDetail: Blackburn North
                     canRecordResult: true
                     durationMinutes: 90
+                    isUnlistedVenue: false
+                    pendingRequests: 0
         '401':
           "$ref": "#/components/responses/Unauthorized"
       requestBody:
@@ -4244,6 +4334,8 @@ paths:
         - `42501` (not allowed): Complete registration first.
         - `42501` (not allowed): Game not found.
         - `23514` (a rule was broken): You organise this game.
+        - `23514` (a rule was broken): This game is full. Find another game or post your own.
+        - `42501` (not allowed): This game is invite-only.
         - `23514` (a rule was broken): You were invited to this game: answer with accept_invite or decline_invite.
         - `23505` (already done / taken): You have already asked to join this game.
         - `23514` (a rule was broken): The organiser has declined your request for this game.
@@ -4328,7 +4420,7 @@ paths:
               - id: 00000000-0000-0000-0000-00000000b001:00000000-0000-0000-0000-00000000a003
                 game:
                   id: 00000000-0000-0000-0000-00000000b001
-                  date: Thu, 15 Oct
+                  date: Tue, 22 Dec
                   host:
                     id: 00000000-0000-0000-0000-00000000a001
                     name: alice
@@ -4342,7 +4434,7 @@ paths:
                   style: Social
                   title: Friday Night Doubles
                   venue: Melbourne Sports and Aquatic Centre@ MSAC
-                  endsAt: '2026-10-15T08:30:00+00:00'
+                  endsAt: '2026-12-22T08:30:00+00:00'
                   format: Doubles
                   status: open
                   suburb: Albert Park
@@ -4352,10 +4444,13 @@ paths:
                   isInvite: false
                   location: Melbourne Sports and Aquatic Centre@ MSAC, Albert Park
                   myStatus: accepted
-                  startsAt: '2026-10-15T07:00:00+00:00'
+                  startsAt: '2026-12-22T07:00:00+00:00'
                   maxPlayers: 4
+                  visibility: public
                   playerCount: 3
+                  invitedCount: 0
                   durationMinutes: 90
+                  pendingRequests: 2
                 host:
                   id: 00000000-0000-0000-0000-00000000a001
                   name: alice
@@ -4378,11 +4473,11 @@ paths:
                   preferredFormat: Singles
                   profileImageUrl: 
                   verifiedMatches: 37
-                requestedAt: '2026-10-10T02:52:54.704179+00:00'
+                requestedAt: '2026-12-17T07:48:08.855952+00:00'
               - id: 00000000-0000-0000-0000-00000000b001:00000000-0000-0000-0000-00000000a005
                 game:
                   id: 00000000-0000-0000-0000-00000000b001
-                  date: Thu, 15 Oct
+                  date: Tue, 22 Dec
                   host:
                     id: 00000000-0000-0000-0000-00000000a001
                     name: alice
@@ -4396,7 +4491,7 @@ paths:
                   style: Social
                   title: Friday Night Doubles
                   venue: Melbourne Sports and Aquatic Centre@ MSAC
-                  endsAt: '2026-10-15T08:30:00+00:00'
+                  endsAt: '2026-12-22T08:30:00+00:00'
                   format: Doubles
                   status: open
                   suburb: Albert Park
@@ -4406,10 +4501,13 @@ paths:
                   isInvite: false
                   location: Melbourne Sports and Aquatic Centre@ MSAC, Albert Park
                   myStatus: accepted
-                  startsAt: '2026-10-15T07:00:00+00:00'
+                  startsAt: '2026-12-22T07:00:00+00:00'
                   maxPlayers: 4
+                  visibility: public
                   playerCount: 3
+                  invitedCount: 0
                   durationMinutes: 90
+                  pendingRequests: 2
                 host:
                   id: 00000000-0000-0000-0000-00000000a001
                   name: alice
@@ -4432,7 +4530,7 @@ paths:
                   preferredFormat: Mixed Doubles
                   profileImageUrl: 
                   verifiedMatches: 29
-                requestedAt: '2026-10-11T02:52:54.704179+00:00'
+                requestedAt: '2026-12-18T07:48:08.855952+00:00'
         '400':
           "$ref": "#/components/responses/RuleBroken"
         '401':
@@ -4657,6 +4755,270 @@ paths:
                   format: uuid
               required:
               - p_post_id
+  "/rpc/invite_to_game":
+    post:
+      operationId: invite_to_game
+      tags:
+      - Request Game
+      summary: The organiser invites players to an open, upcoming game
+      x-implementation: postgres-rpc
+      description: |-
+        The organiser invites players to an open, upcoming game: supabase.rpc('invite_to_game', { p_post_id, p_player_ids, p_message }). Each invitation holds a place until answered (accept_invite / decline_invite), withdrawn (withdraw_invite) or the game starts. Returns the number invited.
+
+        **Errors** (`code`: message, safe to show to players):
+
+        - `42501` (not allowed): Complete registration first.
+        - `42501` (not allowed): Game not found.
+        - `42501` (not allowed): Only the game's organiser can invite players.
+        - `23514` (a rule was broken): This is a private one-to-one invitation game.
+        - `23514` (a rule was broken): Only an open game that has not started can take invitations.
+        - `23514` (a rule was broken): Choose at least one player to invite.
+        - `23514` (a rule was broken): Keep the message under 300 characters.
+        - `23514` (a rule was broken): You can have up to 10 invitations waiting for an answer. Wait for some replies, or withdraw one, before inviting more.
+        - `23514` (a rule was broken): You cannot invite yourself.
+        - `42501` (not allowed): One of these players is not available.
+        - `23514` (a rule was broken): % has already asked to join: accept their request instead.
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: integer
+        '400':
+          "$ref": "#/components/responses/RuleBroken"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                p_post_id:
+                  type: string
+                  format: uuid
+                p_player_ids:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+                p_message:
+                  type: string
+              required:
+              - p_post_id
+              - p_player_ids
+  "/rpc/withdraw_invite":
+    post:
+      operationId: withdraw_invite
+      tags:
+      - Request Game
+      summary: The organiser takes back an unanswered invitation
+      x-implementation: postgres-rpc
+      description: |-
+        The organiser takes back an unanswered invitation: supabase.rpc('withdraw_invite', { p_post_id, p_player_id }). The place is freed and the player is notified.
+
+        **Errors** (`code`: message, safe to show to players):
+
+        - `42501` (not allowed): Only the game's organiser can withdraw an invitation.
+        - `42501` (not allowed): Invitation not found.
+        - `23514` (a rule was broken): This invitation has already been answered.
+      responses:
+        '204':
+          description: Done. No body.
+        '400':
+          "$ref": "#/components/responses/RuleBroken"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                p_post_id:
+                  type: string
+                  format: uuid
+                p_player_id:
+                  type: string
+                  format: uuid
+              required:
+              - p_post_id
+              - p_player_id
+  "/rpc/get_my_game_history":
+    post:
+      operationId: get_my_game_history
+      tags:
+      - Games
+      summary: Game history
+      x-implementation: postgres-rpc
+      description: |-
+        Game history: supabase.rpc('get_my_game_history', { p_from, p_to, p_format, p_limit, p_offset, p_include_cancelled }). Games the caller hosted or played in, latest first, between p_from (default 30 days ago) and p_to (default now): played games by their start, cancelled games by when they were cancelled (deleted games left out). p_format: singles | doubles (doubles includes mixed). Each is a game card plus myRole, matches (the caller's matches with their results, as in get_game_details), canRecordResult and cancelledAt. p_include_cancelled false leaves cancelled games out (the Home Last game). Up to 200 a page.
+
+        **Errors** (`code`: message, safe to show to players):
+
+        - `22023` (invalid value): format is singles or doubles.
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/GameHistoryEntry"
+              example:
+              - id: 00000000-0000-0000-0000-00000000b005
+                date: Mon, 28 Dec
+                host:
+                  id: 00000000-0000-0000-0000-00000000a001
+                  name: alice
+                  isGroup: false
+                  initials: AL
+                  isBlocked: false
+                  isDeleted: false
+                  profileImageUrl: 
+                rank: Any Rank
+                time: 10:00 AM – 11:00 AM
+                style: Social
+                title: Sunday hit
+                venue: Melbourne Sports and Aquatic Centre@ MSAC
+                endsAt: '2026-12-28T00:00:00+00:00'
+                format: Doubles
+                myRole: host
+                status: cancelled
+                suburb: Albert Park
+                mapsUrl: https://www.google.com/maps/search/?api=1&query=-37.842100,144.962000
+                matches: []
+                duration: 60 mins
+                imageUrl: 
+                isInvite: false
+                location: Melbourne Sports and Aquatic Centre@ MSAC, Albert Park
+                myStatus: accepted
+                startsAt: '2026-12-27T23:00:00+00:00'
+                maxPlayers: 4
+                visibility: public
+                cancelledAt: '2026-12-20T07:48:08.855952+00:00'
+                playerCount: 2
+                invitedCount: 0
+                canRecordResult: false
+                durationMinutes: 60
+                pendingRequests: 0
+              - id: 00000000-0000-0000-0000-00000000c108
+                date: Fri, 18 Dec
+                host:
+                  id: 00000000-0000-0000-0000-00000000a002
+                  name: bob
+                  isGroup: false
+                  initials: BO
+                  isBlocked: false
+                  isDeleted: false
+                  profileImageUrl: 
+                rank: Any Rank
+                time: 7:00 PM – 8:00 PM
+                style: Social
+                title: Evening singles
+                venue: Melbourne Badminton Centre
+                endsAt: '2026-12-18T09:00:00+00:00'
+                format: Singles
+                myRole: player
+                status: completed
+                suburb: Blackburn North
+                mapsUrl: https://www.google.com/maps/search/?api=1&query=-37.799510,145.144072
+                matches:
+                - sides:
+                    a:
+                    - id: 00000000-0000-0000-0000-00000000a002
+                      isMe: false
+                      name: bob
+                      noShow: false
+                      initials: BO
+                      isBlocked: false
+                      isDeleted: false
+                      profileImageUrl: 
+                    b:
+                    - id: 00000000-0000-0000-0000-00000000a001
+                      isMe: true
+                      name: alice
+                      noShow: false
+                      initials: AL
+                      isBlocked: false
+                      isDeleted: false
+                      profileImageUrl: 
+                  format: Singles
+                  gameId: 00000000-0000-0000-0000-00000000c108
+                  mySide: b
+                  result:
+                    id: 793d8856-f934-4e59-91ab-2e6a31ec4530
+                    iWon: false
+                    games:
+                    - - 21
+                      - 17
+                    - - 18
+                      - 21
+                    - - 21
+                      - 19
+                    score: 21-17 18-21 21-19
+                    status: pending
+                    dispute: 
+                    expiresAt: '2026-12-26T07:48:08.919164+00:00'
+                    canConfirm: true
+                    canDispute: true
+                    confirmedAt: 
+                    submittedAt: '2026-12-19T07:48:08.919164+00:00'
+                    submittedBy:
+                      id: 00000000-0000-0000-0000-00000000a002
+                      name: bob
+                      initials: BO
+                    winningSide: a
+                    ratingChange: 
+                    ratingPending: false
+                    verificationStatus: pending
+                  matchId: 00000000-0000-0000-0000-00000000d108
+                  location: Melbourne Badminton Centre
+                  playedAt: '2026-12-18T08:00:00+00:00'
+                  formatValue: singles
+                duration: 60 mins
+                imageUrl: 
+                isInvite: false
+                location: Melbourne Badminton Centre, Blackburn North
+                myStatus: accepted
+                startsAt: '2026-12-18T08:00:00+00:00'
+                maxPlayers: 2
+                visibility: public
+                cancelledAt: 
+                playerCount: 2
+                invitedCount: 0
+                canRecordResult: true
+                durationMinutes: 60
+                pendingRequests: 
+        '400':
+          "$ref": "#/components/responses/RuleBroken"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                p_from:
+                  type: string
+                  format: date-time
+                p_to:
+                  type: string
+                  format: date-time
+                p_format:
+                  type: string
+                p_limit:
+                  type: integer
+                p_offset:
+                  type: integer
+                p_include_cancelled:
+                  type: boolean
   "/rpc/cancel_game_post":
     post:
       operationId: cancel_game_post
@@ -4672,6 +5034,7 @@ paths:
         - `42501` (not allowed): Complete registration first.
         - `42501` (not allowed): Game not found, or you do not organise it.
         - `23505` (already done / taken): This game is already cancelled.
+        - `23514` (a rule was broken): This game has a result, so it cannot be cancelled.
         - `23514` (a rule was broken): This game has already started or finished, so it cannot be cancelled. Mark no-shows instead.
         - `23514` (a rule was broken): Games cannot be cancelled within 4 hours of the start time. Mark no-shows afterwards instead.
       responses:
@@ -4709,9 +5072,8 @@ paths:
 
         - `42501` (not allowed): Complete registration first.
         - `42501` (not allowed): Game not found, or you do not organise it.
-        - `42501` (not allowed): This game has already happened, so only an admin can delete it.
-        - `23514` (a rule was broken): Games cannot be deleted within 4 hours of the start time.
         - `23514` (a rule was broken): Players have asked to join this game, so it can't be deleted. Cancel it instead.
+        - `42501` (not allowed): This game has a recorded result, so only an admin can delete it.
       responses:
         '204':
           description: Done. No body.
@@ -4909,15 +5271,15 @@ paths:
                 items:
                   "$ref": "#/components/schemas/HistoryEntry"
               example:
-              - date: Sat 10 Oct 2026
+              - date: Thu 17 Dec 2026
                 score: 8-21 12-21
                 format: Singles
                 gameId: 
                 result: L
-                matchId: 302ece44-5095-4df2-bddd-b622b7086ee0
+                matchId: e4f62c3e-c189-4d4a-b26e-f2eab0c69ffd
                 partner: 
                 location: 
-                playedAt: '2026-10-09T15:35:06.805627+00:00'
+                playedAt: '2026-12-16T20:30:20.977204+00:00'
                 opponents:
                 - id: 00000000-0000-0000-0000-0000000b0004
                   name: rally_04
@@ -4925,7 +5287,7 @@ paths:
                   isBlocked: false
                 ratingChange: -16
                 verificationStatus: verified
-              - date: Thu 8 Oct 2026
+              - date: Tue 15 Dec 2026
                 score: 17-21 21-23
                 format: Singles
                 gameId: 00000000-0000-0000-0000-00000000c106
@@ -4933,7 +5295,7 @@ paths:
                 matchId: 00000000-0000-0000-0000-00000000d106
                 partner: 
                 location: Albert Park
-                playedAt: '2026-10-08T07:00:00+00:00'
+                playedAt: '2026-12-15T07:00:00+00:00'
                 opponents:
                 - id: 00000000-0000-0000-0000-00000000a004
                   name: dan
@@ -5049,7 +5411,7 @@ paths:
                 reason: Kept messaging me after our game.
                 category: harassment
                 initials: FR
-                blockedAt: '2026-10-09T02:52:54.759336+00:00'
+                blockedAt: '2026-12-16T07:48:08.945406+00:00'
                 categoryLabel: Harassment
                 profileImageUrl: 
         '401':
@@ -5261,23 +5623,23 @@ paths:
                 items:
                   "$ref": "#/components/schemas/NotificationItem"
               example:
-              - id: 4419e505-4e91-405a-92c3-72924a25d14d
+              - id: d36a80e4-1a00-44c3-bdb2-1166eb1f0250
                 type: game_cancelled
-                title: 'Doubles game on Tue 20 Oct, 6:00 PM in Richmond was cancelled: the organiser closed
+                title: 'Doubles game on Sun 27 Dec, 6:00 PM in Richmond was cancelled: the organiser closed
                   their account.'
                 postId: 00000000-0000-0000-0000-00000000b008
                 unread: true
                 matchId: 
                 message: Find another game or post your own
-                createdAt: '2026-10-13T02:52:54.769294+00:00'
-              - id: 73f902ef-d208-4a2c-9ebc-f9d4770050e1
+                createdAt: '2026-12-20T07:48:08.961468+00:00'
+              - id: f2e407f5-a701-4a0e-ab69-c9026d18c3c9
                 type: request_accepted
-                title: Your request to join Doubles game on Thu 15 Oct, 6:00 PM in Albert Park was accepted.
+                title: Your request to join Doubles game on Tue 22 Dec, 6:00 PM in Albert Park was accepted.
                 postId: 00000000-0000-0000-0000-00000000b001
                 unread: true
                 matchId: 
                 message: Tap to view the game
-                createdAt: '2026-10-13T02:52:54.704179+00:00'
+                createdAt: '2026-12-20T07:48:08.855952+00:00'
         '401':
           "$ref": "#/components/responses/Unauthorized"
       requestBody:
@@ -5440,7 +5802,7 @@ paths:
                     gameId: 00000000-0000-0000-0000-00000000c108
                     mySide: b
                     result:
-                      id: 62ad8621-78cc-49d1-a303-15475cec90e1
+                      id: 793d8856-f934-4e59-91ab-2e6a31ec4530
                       iWon: false
                       games:
                       - - 21
@@ -5452,11 +5814,11 @@ paths:
                       score: 21-17 18-21 21-19
                       status: pending
                       dispute: 
-                      expiresAt: '2026-10-19T02:52:54.744091+00:00'
+                      expiresAt: '2026-12-26T07:48:08.919164+00:00'
                       canConfirm: true
                       canDispute: true
                       confirmedAt: 
-                      submittedAt: '2026-10-12T02:52:54.744091+00:00'
+                      submittedAt: '2026-12-19T07:48:08.919164+00:00'
                       submittedBy:
                         id: 00000000-0000-0000-0000-00000000a002
                         name: bob
@@ -5467,7 +5829,7 @@ paths:
                       verificationStatus: pending
                     matchId: 00000000-0000-0000-0000-00000000d108
                     location: Melbourne Badminton Centre
-                    playedAt: '2026-10-11T08:00:00+00:00'
+                    playedAt: '2026-12-18T08:00:00+00:00'
                     formatValue: singles
                 singles:
                   summary: A confirmed singles result, rated
@@ -5495,7 +5857,7 @@ paths:
                     gameId: 00000000-0000-0000-0000-00000000c101
                     mySide: a
                     result:
-                      id: baa86199-7e8e-4e68-8d9d-82ba95a3fc13
+                      id: 0bfe6bdf-5129-4bb6-9cf6-a01def015a6a
                       iWon: true
                       games:
                       - - 21
@@ -5508,8 +5870,8 @@ paths:
                       expiresAt: 
                       canConfirm: false
                       canDispute: false
-                      confirmedAt: '2026-09-29T03:52:54.744091+00:00'
-                      submittedAt: '2026-09-29T02:52:54.744091+00:00'
+                      confirmedAt: '2026-12-06T08:48:08.919164+00:00'
+                      submittedAt: '2026-12-06T07:48:08.919164+00:00'
                       submittedBy:
                         id: 00000000-0000-0000-0000-00000000a001
                         name: alice
@@ -5523,7 +5885,7 @@ paths:
                       verificationStatus: verified
                     matchId: 00000000-0000-0000-0000-00000000d101
                     location: Melbourne Sports and Aquatic Centre@ MSAC
-                    playedAt: '2026-09-29T08:00:00+00:00'
+                    playedAt: '2026-12-06T07:00:00+00:00'
                     formatValue: singles
                 doubles:
                   summary: A confirmed doubles result (never rated)
@@ -5567,7 +5929,7 @@ paths:
                     gameId: 00000000-0000-0000-0000-00000000c102
                     mySide: a
                     result:
-                      id: ff4f9355-9073-42c5-a64d-c73a0d7266bb
+                      id: f2b7c3b0-9b9c-4518-8fc0-ea7ad6f0444d
                       iWon: false
                       games:
                       - - 18
@@ -5582,8 +5944,8 @@ paths:
                       expiresAt: 
                       canConfirm: false
                       canDispute: false
-                      confirmedAt: '2026-10-03T03:52:54.744091+00:00'
-                      submittedAt: '2026-10-03T02:52:54.744091+00:00'
+                      confirmedAt: '2026-12-10T08:48:08.919164+00:00'
+                      submittedAt: '2026-12-10T07:48:08.919164+00:00'
                       submittedBy:
                         id: 00000000-0000-0000-0000-00000000a003
                         name: carol
@@ -5594,7 +5956,7 @@ paths:
                       verificationStatus: verified
                     matchId: 00000000-0000-0000-0000-00000000d102
                     location: Melbourne Badminton Centre
-                    playedAt: '2026-10-03T09:00:00+00:00'
+                    playedAt: '2026-12-10T08:00:00+00:00'
                     formatValue: doubles
                 disputed:
                   summary: 'A disputed result: the rating is held'
@@ -5622,7 +5984,7 @@ paths:
                     gameId: 00000000-0000-0000-0000-00000000c103
                     mySide: a
                     result:
-                      id: 1a1a0ee5-2aa1-4c77-b0cc-49c4e2535ded
+                      id: bdd47f97-9f7b-4b79-9889-4964c71c568a
                       iWon: true
                       games:
                       - - 21
@@ -5632,16 +5994,16 @@ paths:
                       score: 21-19 21-19
                       status: disputed
                       dispute:
-                        id: 07611442-eef1-4a71-890a-40ae485260bb
+                        id: 217538f2-0193-4d14-ba8e-157a49a7ca1b
                         reason: The score was 21-19 19-21 21-17. I won the third game.
                         status: open
-                        createdAt: '2026-10-07T02:52:54.744091+00:00'
+                        createdAt: '2026-12-14T07:48:08.919164+00:00'
                         raisedByMe: false
                       expiresAt: 
                       canConfirm: false
                       canDispute: false
                       confirmedAt: 
-                      submittedAt: '2026-10-06T02:52:54.744091+00:00'
+                      submittedAt: '2026-12-13T07:48:08.919164+00:00'
                       submittedBy:
                         id: 00000000-0000-0000-0000-00000000a003
                         name: carol
@@ -5652,7 +6014,7 @@ paths:
                       verificationStatus: disputed
                     matchId: 00000000-0000-0000-0000-00000000d103
                     location: Box Hill South
-                    playedAt: '2026-10-06T08:00:00+00:00'
+                    playedAt: '2026-12-13T08:00:00+00:00'
                     formatValue: singles
         '401':
           "$ref": "#/components/responses/Unauthorized"
@@ -5869,7 +6231,7 @@ paths:
                       gameId: 00000000-0000-0000-0000-00000000c108
                       mySide: b
                       result:
-                        id: 62ad8621-78cc-49d1-a303-15475cec90e1
+                        id: 793d8856-f934-4e59-91ab-2e6a31ec4530
                         iWon: false
                         games:
                         - - 21
@@ -5881,11 +6243,11 @@ paths:
                         score: 21-17 18-21 21-19
                         status: pending
                         dispute: 
-                        expiresAt: '2026-10-19T02:52:54.744091+00:00'
+                        expiresAt: '2026-12-26T07:48:08.919164+00:00'
                         canConfirm: true
                         canDispute: true
                         confirmedAt: 
-                        submittedAt: '2026-10-12T02:52:54.744091+00:00'
+                        submittedAt: '2026-12-19T07:48:08.919164+00:00'
                         submittedBy:
                           id: 00000000-0000-0000-0000-00000000a002
                           name: bob
@@ -5896,7 +6258,7 @@ paths:
                         verificationStatus: pending
                       matchId: 00000000-0000-0000-0000-00000000d108
                       location: Melbourne Badminton Centre
-                      playedAt: '2026-10-11T08:00:00+00:00'
+                      playedAt: '2026-12-18T08:00:00+00:00'
                       formatValue: singles
                 waiting:
                   summary: A result the caller recorded, waiting on the other side
@@ -5925,7 +6287,7 @@ paths:
                       gameId: 00000000-0000-0000-0000-00000000c108
                       mySide: a
                       result:
-                        id: 62ad8621-78cc-49d1-a303-15475cec90e1
+                        id: 793d8856-f934-4e59-91ab-2e6a31ec4530
                         iWon: true
                         games:
                         - - 21
@@ -5937,11 +6299,11 @@ paths:
                         score: 21-17 18-21 21-19
                         status: pending
                         dispute: 
-                        expiresAt: '2026-10-19T02:52:54.744091+00:00'
+                        expiresAt: '2026-12-26T07:48:08.919164+00:00'
                         canConfirm: false
                         canDispute: false
                         confirmedAt: 
-                        submittedAt: '2026-10-12T02:52:54.744091+00:00'
+                        submittedAt: '2026-12-19T07:48:08.919164+00:00'
                         submittedBy:
                           id: 00000000-0000-0000-0000-00000000a002
                           name: bob
@@ -5952,7 +6314,7 @@ paths:
                         verificationStatus: pending
                       matchId: 00000000-0000-0000-0000-00000000d108
                       location: Melbourne Badminton Centre
-                      playedAt: '2026-10-11T08:00:00+00:00'
+                      playedAt: '2026-12-18T08:00:00+00:00'
                       formatValue: singles
                     toConfirm: []
         '401':
@@ -5979,18 +6341,18 @@ paths:
                 items:
                   "$ref": "#/components/schemas/MatchMessageItem"
               example:
-              - id: cde0b5ea-e1c5-4548-904c-654822879132
+              - id: 53e7cb62-4de1-4f2d-a7d5-e9ecdd143a06
                 isMe: false
                 label: Running 5 min late
                 senderId: 00000000-0000-0000-0000-00000000a003
-                createdAt: '2026-09-29T02:32:54.744091+00:00'
+                createdAt: '2026-12-06T07:28:08.919164+00:00'
                 senderName: carol
                 templateCode: running_late_5
-              - id: 317846e2-309a-458c-ad30-d42c6f32cdf0
+              - id: e489831b-1f55-4961-9a70-9abf690ecd5b
                 isMe: true
                 label: Court is booked
                 senderId: 00000000-0000-0000-0000-00000000a001
-                createdAt: '2026-09-29T02:37:54.744091+00:00'
+                createdAt: '2026-12-06T07:33:08.919164+00:00'
                 senderName: alice
                 templateCode: court_booked
         '401':
@@ -6052,7 +6414,7 @@ paths:
                     nearbyTotal: 7
                     change30Days: 22
                     isStartingRating: false
-                    ratingsUpdatedAt: '2026-10-13T02:52:54.805627+00:00'
+                    ratingsUpdatedAt: '2026-12-20T07:48:08.977204+00:00'
                 starting:
                   summary: 'No rated match yet: the starting rating from the self-rating'
                   value:
@@ -6074,7 +6436,7 @@ paths:
                     nearbyTotal: 
                     change30Days: 
                     isStartingRating: true
-                    ratingsUpdatedAt: '2026-10-13T02:52:54.805627+00:00'
+                    ratingsUpdatedAt: '2026-12-20T07:48:08.977204+00:00'
         '401':
           "$ref": "#/components/responses/Unauthorized"
       requestBody:
@@ -6108,65 +6470,65 @@ paths:
               example:
                 days: 30
                 points:
-                - date: '2026-09-14'
+                - date: '2026-11-21'
                   rating: 1594
-                - date: '2026-09-15'
+                - date: '2026-11-22'
+                  rating: 1594
+                - date: '2026-11-23'
                   rating: 1629
-                - date: '2026-09-16'
+                - date: '2026-11-24'
                   rating: 1629
-                - date: '2026-09-17'
+                - date: '2026-11-25'
                   rating: 1629
-                - date: '2026-09-18'
+                - date: '2026-11-26'
                   rating: 1629
-                - date: '2026-09-19'
+                - date: '2026-11-27'
                   rating: 1629
-                - date: '2026-09-20'
+                - date: '2026-11-28'
                   rating: 1629
-                - date: '2026-09-21'
+                - date: '2026-11-29'
                   rating: 1629
-                - date: '2026-09-22'
-                  rating: 1629
-                - date: '2026-09-23'
+                - date: '2026-11-30'
+                  rating: 1632
+                - date: '2026-12-01'
                   rating: 1648
-                - date: '2026-09-24'
+                - date: '2026-12-02'
                   rating: 1648
-                - date: '2026-09-25'
+                - date: '2026-12-03'
                   rating: 1648
-                - date: '2026-09-26'
+                - date: '2026-12-04'
                   rating: 1648
-                - date: '2026-09-27'
+                - date: '2026-12-05'
                   rating: 1648
-                - date: '2026-09-28'
-                  rating: 1653
-                - date: '2026-09-29'
+                - date: '2026-12-06'
                   rating: 1647
-                - date: '2026-09-30'
+                - date: '2026-12-07'
                   rating: 1647
-                - date: '2026-10-01'
+                - date: '2026-12-08'
                   rating: 1647
-                - date: '2026-10-02'
+                - date: '2026-12-09'
                   rating: 1647
-                - date: '2026-10-03'
+                - date: '2026-12-10'
                   rating: 1647
-                - date: '2026-10-04'
+                - date: '2026-12-11'
                   rating: 1647
-                - date: '2026-10-05'
+                - date: '2026-12-12'
                   rating: 1647
-                - date: '2026-10-06'
+                - date: '2026-12-13'
                   rating: 1647
-                - date: '2026-10-07'
+                - date: '2026-12-14'
                   rating: 1647
-                - date: '2026-10-08'
+                - date: '2026-12-15'
                   rating: 1634
-                - date: '2026-10-09'
+                - date: '2026-12-16'
                   rating: 1634
-                - date: '2026-10-10'
+                - date: '2026-12-17'
                   rating: 1618
-                - date: '2026-10-11'
+                - date: '2026-12-18'
                   rating: 1618
-                - date: '2026-10-12'
+                - date: '2026-12-19'
                   rating: 1618
-                - date: '2026-10-13'
+                - date: '2026-12-20'
                   rating: 1618
         '401':
           "$ref": "#/components/responses/Unauthorized"
@@ -6597,7 +6959,7 @@ paths:
                       isBlocked: false
                       blockRelation: 
                       profileImageUrl: 
-                    ratingsUpdatedAt: '2026-10-13T02:52:54.805627+00:00'
+                    ratingsUpdatedAt: '2026-12-20T07:48:08.977204+00:00'
                 nearby:
                   summary: Your suburb
                   value:
@@ -6695,7 +7057,7 @@ paths:
                       isBlocked: false
                       blockRelation: 
                       profileImageUrl: 
-                    ratingsUpdatedAt: '2026-10-13T02:52:54.805627+00:00'
+                    ratingsUpdatedAt: '2026-12-20T07:48:08.977204+00:00'
         '400':
           "$ref": "#/components/responses/RuleBroken"
         '401':
@@ -7140,6 +7502,12 @@ components:
             The player who last changed this row. Null when the change came from service_role, meaning
             a backend job rather than a person. Set by the cancellation_record_set_updated_metadata trigger;
             a value sent by a client is ignored. Not a foreign key, so that player embeds stay unambiguous.
+        had_players:
+          type: boolean
+          nullable: true
+          description: >-
+            Whether anyone besides the organiser held a place or an invitation when the game was cancelled.
+            False: an empty game, which does not count as a late cancellation. Null for older rows (counted).
     CancellationRecordWrite:
       type: object
       properties:
@@ -7165,6 +7533,12 @@ components:
             The player who last changed this row. Null when the change came from service_role, meaning
             a backend job rather than a person. Set by the cancellation_record_set_updated_metadata trigger;
             a value sent by a client is ignored. Not a foreign key, so that player embeds stay unambiguous.
+        had_players:
+          type: boolean
+          nullable: true
+          description: >-
+            Whether anyone besides the organiser held a place or an invitation when the game was cancelled.
+            False: an empty game, which does not count as a late cancellation. Null for older rows (counted).
       required:
       - post_id
     CheckIn:
@@ -7572,6 +7946,22 @@ components:
           description: >-
             Set when the game is an invitation to one player (invite_player). Only the organiser, this
             player and admins can see the game.
+        visibility:
+          type: string
+          enum:
+          - public
+          - invite_only
+          description: >-
+            public: listed in Find Games and open to requests. invite_only: not listed, no requests; only
+            the organisers, invited and accepted players and admins can see it.
+        venue_name:
+          type: string
+          nullable: true
+          description: Name of an unlisted venue, typed by the organiser. Null when venue_id is set.
+        venue_address:
+          type: string
+          nullable: true
+          description: Address of an unlisted venue, typed by the organiser. Null when venue_id is set.
     GamePostWrite:
       type: object
       properties:
@@ -7684,6 +8074,22 @@ components:
           description: >-
             Set when the game is an invitation to one player (invite_player). Only the organiser, this
             player and admins can see the game.
+        visibility:
+          type: string
+          enum:
+          - public
+          - invite_only
+          description: >-
+            public: listed in Find Games and open to requests. invite_only: not listed, no requests; only
+            the organisers, invited and accepted players and admins can see it.
+        venue_name:
+          type: string
+          nullable: true
+          description: Name of an unlisted venue, typed by the organiser. Null when venue_id is set.
+        venue_address:
+          type: string
+          nullable: true
+          description: Address of an unlisted venue, typed by the organiser. Null when venue_id is set.
       required:
       - format
       - proposed_time
@@ -8525,6 +8931,7 @@ components:
           - invite_declined
           - result_confirmed
           - result_expired
+          - rating_update
         message:
           type: string
           description: >-
@@ -8591,6 +8998,7 @@ components:
           - invite_declined
           - result_confirmed
           - result_expired
+          - rating_update
         message:
           type: string
           description: >-
@@ -9578,9 +9986,15 @@ components:
                 format: date-time
               maxPlayers:
                 type: integer
+              visibility:
+                type: string
               playerCount:
                 type: integer
+              invitedCount:
+                type: integer
               durationMinutes:
+                type: integer
+              pendingRequests:
                 type: integer
         ratingCard:
           type: object
@@ -9863,10 +10277,17 @@ components:
           format: date-time
         maxPlayers:
           type: integer
+        visibility:
+          type: string
         playerCount:
+          type: integer
+        invitedCount:
           type: integer
         durationMinutes:
           type: integer
+        pendingRequests:
+          type: integer
+          nullable: true
     GameFormOptions:
       type: object
       properties:
@@ -10036,10 +10457,17 @@ components:
           format: date-time
         maxPlayers:
           type: integer
+        visibility:
+          type: string
         playerCount:
+          type: integer
+        invitedCount:
           type: integer
         durationMinutes:
           type: integer
+        pendingRequests:
+          type: integer
+          nullable: true
     GameDetails:
       type: object
       properties:
@@ -10148,6 +10576,8 @@ components:
                 type: string
               noShow:
                 type: boolean
+              invited:
+                type: boolean
               initials:
                 type: string
               isBlocked:
@@ -10192,12 +10622,16 @@ components:
           type: boolean
         maxPlayers:
           type: integer
+        visibility:
+          type: string
         hostActions:
           type: object
           properties:
             canCancel:
               type: boolean
             canDelete:
+              type: boolean
+            hasPlayers:
               type: boolean
             noShowsOpenAt:
               type: string
@@ -10218,12 +10652,28 @@ components:
           type: integer
         abilityLevel:
           type: string
+        cancellation:
+          type: object
+          properties:
+            reason:
+              type: string
+            cancelledAt:
+              type: string
+              format: date-time
+          nullable: true
+        invitedCount:
+          type: integer
         locationDetail:
           type: string
         canRecordResult:
           type: boolean
         durationMinutes:
           type: integer
+        isUnlistedVenue:
+          type: boolean
+        pendingRequests:
+          type: integer
+          nullable: true
     JoinRequest:
       type: object
       properties:
@@ -10306,9 +10756,15 @@ components:
               format: date-time
             maxPlayers:
               type: integer
+            visibility:
+              type: string
             playerCount:
               type: integer
+            invitedCount:
+              type: integer
             durationMinutes:
+              type: integer
+            pendingRequests:
               type: integer
         host:
           type: object
@@ -10369,6 +10825,246 @@ components:
         requestedAt:
           type: string
           format: date-time
+    GameHistoryEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        date:
+          type: string
+        host:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+            isGroup:
+              type: boolean
+            initials:
+              type: string
+            isBlocked:
+              type: boolean
+            isDeleted:
+              type: boolean
+            profileImageUrl:
+              type: string
+              format: uri
+              nullable: true
+              description: Public URL of the profile picture (avatars bucket); null when none.
+        rank:
+          type: string
+        time:
+          type: string
+        style:
+          type: string
+        title:
+          type: string
+        venue:
+          type: string
+          nullable: true
+        endsAt:
+          type: string
+          format: date-time
+        format:
+          type: string
+        myRole:
+          type: string
+          enum:
+          - host
+          - player
+          description: host when the caller runs the game (themselves or as a group admin).
+        status:
+          type: string
+        suburb:
+          type: string
+        mapsUrl:
+          type: string
+          nullable: true
+        matches:
+          type: array
+          items:
+            type: object
+            properties:
+              sides:
+                type: object
+                properties:
+                  a:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        isMe:
+                          type: boolean
+                        name:
+                          type: string
+                        noShow:
+                          type: boolean
+                        initials:
+                          type: string
+                        isBlocked:
+                          type: boolean
+                        isDeleted:
+                          type: boolean
+                        profileImageUrl:
+                          type: string
+                          format: uri
+                          nullable: true
+                          description: Public URL of the profile picture (avatars bucket); null when none.
+                  b:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        isMe:
+                          type: boolean
+                        name:
+                          type: string
+                        noShow:
+                          type: boolean
+                        initials:
+                          type: string
+                        isBlocked:
+                          type: boolean
+                        isDeleted:
+                          type: boolean
+                        profileImageUrl:
+                          type: string
+                          format: uri
+                          nullable: true
+                          description: Public URL of the profile picture (avatars bucket); null when none.
+              format:
+                type: string
+              gameId:
+                type: string
+                format: uuid
+              mySide:
+                type: string
+              result:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  iWon:
+                    type: boolean
+                  games:
+                    type: array
+                    items:
+                      type: array
+                      items:
+                        type: integer
+                  score:
+                    type: string
+                  status:
+                    type: string
+                  dispute:
+                    type: string
+                    nullable: true
+                    description: Null in every sample (not built yet).
+                  expiresAt:
+                    type: string
+                    format: date-time
+                    nullable: true
+                  canConfirm:
+                    type: boolean
+                  canDispute:
+                    type: boolean
+                  confirmedAt:
+                    type: string
+                    format: date-time
+                    nullable: true
+                  submittedAt:
+                    type: string
+                    format: date-time
+                  submittedBy:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      name:
+                        type: string
+                      initials:
+                        type: string
+                  winningSide:
+                    type: string
+                  ratingChange:
+                    type: object
+                    properties:
+                      after:
+                        type: integer
+                      before:
+                        type: integer
+                      change:
+                        type: integer
+                    nullable: true
+                  ratingPending:
+                    type: boolean
+                  verificationStatus:
+                    type: string
+              matchId:
+                type: string
+                format: uuid
+              location:
+                type: string
+              playedAt:
+                type: string
+                format: date-time
+              formatValue:
+                type: string
+        duration:
+          type: string
+        imageUrl:
+          type: string
+          nullable: true
+          description: Null in every sample (not built yet).
+        isInvite:
+          type: boolean
+        location:
+          type: string
+        myStatus:
+          type: string
+          nullable: true
+          enum:
+          - pending
+          - invited
+          - accepted
+          - declined
+          - withdrawn
+          - no_show
+          - 
+          description: The caller's place in the game; null when they have none.
+        startsAt:
+          type: string
+          format: date-time
+        maxPlayers:
+          type: integer
+        visibility:
+          type: string
+        cancelledAt:
+          type: string
+          format: date-time
+          nullable: true
+        playerCount:
+          type: integer
+        invitedCount:
+          type: integer
+        canRecordResult:
+          type: boolean
+        durationMinutes:
+          type: integer
+        pendingRequests:
+          type: integer
+          nullable: true
     PlayerCard:
       type: object
       properties:
