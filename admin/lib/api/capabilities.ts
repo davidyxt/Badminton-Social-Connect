@@ -1,8 +1,8 @@
 /**
- * What the real admin API can and can't do today (branch
- * admin-api/player-be2-integration, 13 Oct 2026). In mock mode everything is
- * available. DB numbers refer to that branch's docs/admin-database-handoff.md;
- * update this list as the backend lands each change.
+ * What the real admin API (supabase/functions/admin-api) can and can't do
+ * today. In mock mode everything is available. DB numbers refer to
+ * "Database work still needed" in docs/ADMIN.md; update this list as the
+ * backend lands each change.
  */
 import { IS_API } from "@/lib/config";
 

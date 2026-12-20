@@ -3,7 +3,7 @@
 Administrator web console (Next.js App Router, TypeScript, Tailwind CSS). It runs in one of two modes:
 
 - **mock** (default): every screen and action works against an in-memory mock data layer. No backend needed.
-- **api**: reads and writes the real `admin-api` Supabase Edge Function (branch `admin-api/player-be2-integration`, which needs the team's 50 database migrations). Only what the backend supports today works; the rest is disabled with an explanation.
+- **api**: reads and writes the real `admin-api` Supabase Edge Function in `supabase/functions/admin-api/`. Only what the backend supports today works; the rest is disabled with an explanation.
 
 This is a separate app from the player app in `../frontend` (Vite + React).
 
@@ -29,7 +29,7 @@ Mini Leagues are out of scope, so the console hides them: the Mini Leagues scree
 
 ## Running against the real admin API
 
-1. From this integrated checkout (which includes the Admin function and the existing 50 migrations), start Supabase locally and serve the function, allowing the console's origin (the function only allows `http://localhost:5173` by default):
+1. Start Supabase locally and serve the function, allowing the console's origin (the function only allows `http://localhost:5173` by default):
 
    ```bash
    npx supabase start
@@ -47,7 +47,7 @@ Mini Leagues are out of scope, so the console hides them: the Mini Leagues scree
    NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon key from `npx supabase status`>
    ```
 
-4. `npm run dev` and sign in with that account. The header shows "Live". For the verified isolated local stack and safe setup helper, see [the integration guide](../docs/admin-local-integration.md).
+4. `npm run dev` and sign in with that account. The header shows "Live". `npm run setup:local` does steps 2–3 for you; see [docs/ADMIN.md](../docs/ADMIN.md).
 
 What works in API mode today:
 
@@ -59,7 +59,7 @@ What works in API mode today:
 | Deleted records | Deleted game posts (kept for history); deleted Mini Leagues aren't stored yet |
 | Home carousel (`/content`) | Create, edit, publish/unpublish, reorder, remove. Images must be absolute `http(s)://` URLs; image upload works only in mock mode (no upload endpoint yet). Saving a card that changed in another session since you opened it is refused as a conflict. Removing asks for a reason and a typed DELETE; `DELETE /admin_post` has no reason field, so the reason isn't sent yet (it belongs in the DB01 log) |
 | Analytics | New registrations and reports received only; other metrics show "Not tracked yet" |
-| Suspend/restore account, hide/restore post, suspend/resume/close/delete league, resolve/dismiss report | Disabled: the backend returns 501 until the database changes in its `docs/admin-database-handoff.md` (DB02–DB06) land |
+| Suspend/restore account, hide/restore post, suspend/resume/close/delete league, resolve/dismiss report | Disabled: the backend returns 501 until the database changes listed in [docs/ADMIN.md](../docs/ADMIN.md#database-work-still-needed) (DB02–DB06) land |
 | Delete game post | Disabled: the backend blocks it (405) because its deletion would remove the game's results from rankings, which Final v6 doesn't allow |
 | Activity log | Empty with a notice (DB01) |
 | Disputes | Read-only in both modes: Final v6 lets admins review disputes but not resolve them (the API returns 405) |

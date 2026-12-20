@@ -56,7 +56,7 @@ function errorMessage(status: number, code: ApiErrorCode, missingRpc: boolean, d
   if (missingRpc) return "The backend has no endpoint for this action yet.";
   if (status === 503) return "The admin service is unavailable right now. Try again in a moment.";
   if (status === 405) return "Administrators can't do this under the Final v6 admin design.";
-  if (code === "unavailable") return "Not available yet: the database doesn't support this action. See docs/admin-database-handoff.md.";
+  if (code === "unavailable") return "Not available yet: the database doesn't support this action. See docs/ADMIN.md.";
   if (code === "conflict") return detail ?? "This record was changed in another session. Review the latest version before trying again.";
   return detail ?? "The admin API request failed.";
 }

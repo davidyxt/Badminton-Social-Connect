@@ -3,7 +3,7 @@
 /**
  * Mock admin RPCs.
  *
- * Function names and argument names match docs/badminton-social-connect-api_v1.2.yaml
+ * Function names and argument names match docs/openapi.yaml
  * (`/rpc/<name>` request bodies), and return shapes match each RPC's 200
  * response, so swapping this file for `supabase.rpc(name, args)` calls should
  * not require changes in any page or component.
