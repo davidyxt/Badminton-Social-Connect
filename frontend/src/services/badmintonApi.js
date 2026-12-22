@@ -6,7 +6,7 @@
 // camelCase objects shaped for the screens, so most functions pass them
 // through. Errors are ApiError (see ./api.js) with a message safe to show.
 //
-// Contracts: docs/badminton-social-connect-api_v1.2.yaml and the
+// Contracts: docs/openapi.yaml and the
 // `comment on function` text in supabase/migrations.
 
 import { supabase } from "./supabase";

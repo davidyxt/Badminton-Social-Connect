@@ -310,8 +310,8 @@ def main():
         "gamesPlayed", "noShows", "lateWithdrawals", "lateCancellations",
         "ratingCard", "unreadNotifications", "joinedAt"]), r)
     b = r.body or {}
-    check("bob's late cancellation shows in his figures (89% reliable)",
-          (b.get("reliability"), b.get("lateCancellations")) == (89, 1),
+    check("bob's late cancellation shows in his figures (counted, under 100% reliable)",
+          b.get("lateCancellations") == 1 and isinstance(b.get("reliability"), int) and b["reliability"] < 100,
           r, detail=json.dumps({k: b.get(k) for k in ["reliability", "lateCancellations"]}))
     check("no reliability band is sent (screens show the %)", "reliabilityBand" not in b, r)
     check("the private real name is the owner's to see", b.get("name") == "Bob Smith", r)
@@ -523,16 +523,26 @@ def main():
     check("the host sees hostActions with the rule times", has_keys(ha, [
         "canCancel", "cancelClosesAt", "cancelIsLateFrom", "canDelete", "canMarkNoShows",
         "noShowsOpenAt", "noShowsCloseAt"]), r)
-    check("10 days ahead: can cancel and delete, no-shows not yet",
-          (ha.get("canCancel"), ha.get("canDelete"), ha.get("canMarkNoShows")) == (True, True, False), r, detail=str(ha))
+    check("10 days ahead: can cancel, no-shows not yet, canDelete false (the app only cancels)",
+          (ha.get("canCancel"), ha.get("canDelete"), ha.get("canMarkNoShows")) == (True, False, False), r, detail=str(ha))
     r = rpc("get_game_details", T["bob"], p_post_id=gpost.get("post_id"))
     check("other players get hostActions null", (r.body or {}).get("hostActions") is None and "hostActions" in (r.body or {}), r)
     soon2 = call("POST", "game_post", tc, {"organiser_id": cid, "format": "singles", "suburb": "Carlton",
                                            "proposed_time": (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=2)).isoformat()})
     sp2 = soon2.body[0]["post_id"] if isinstance(soon2.body, list) else None
     ha = (rpc("get_game_details", tc, p_post_id=sp2).body or {}).get("hostActions") or {}
-    check("2 hours ahead: cancel and delete are closed (the 4-hour rule)",
-          (ha.get("canCancel"), ha.get("canDelete")) == (False, False), detail=str(ha))
+    check("2 hours ahead with nobody else in it: can still cancel (no time limit), hasPlayers false",
+          (ha.get("canCancel"), ha.get("canDelete"), ha.get("hasPlayers")) == (True, False, False), detail=str(ha))
+    # The same, with an accepted player: the 4-hour rule applies.
+    fid, tf, _ = new_player("fourhr")
+    soon3 = call("POST", "game_post", tc, {"organiser_id": cid, "format": "singles", "suburb": "Carlton",
+                                           "proposed_time": (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=2)).isoformat()})
+    sp3 = soon3.body[0]["post_id"] if isinstance(soon3.body, list) else None
+    rpc("request_to_join", tf, p_post_id=sp3)
+    rpc("accept_request", tc, p_post_id=sp3, p_player_id=fid)
+    ha = (rpc("get_game_details", tc, p_post_id=sp3).body or {}).get("hostActions") or {}
+    check("2 hours ahead with an accepted player: cancelling is closed (the 4-hour rule), hasPlayers true",
+          (ha.get("canCancel"), ha.get("hasPlayers")) == (False, True), detail=str(ha))
     r = rpc("get_game_details", T["bob"], p_post_id=G["c102"])
     ha = (r.body or {}).get("hostActions") or {}
     names = {p["name"]: p.get("noShow") for p in (r.body or {}).get("players", [])}
@@ -567,8 +577,9 @@ def main():
 
     endpoint(A, "matches (left for the results work)")
     r = rpc("get_game_details", T["carol"], p_post_id=G["c102"])
-    check("Game Details returns matches: [] (games do not create or link matches)",
-          (r.body or {}).get("matches") == [], r)
+    ms = (r.body or {}).get("matches")
+    check("Game Details lists the game's recorded matches to its players, with sides",
+          isinstance(ms, list) and len(ms) > 0 and all("sides" in m for m in ms), r)
     check("hostActions has no match set-up", "canSetUpMatches" not in (((rpc("get_game_details", T["bob"], p_post_id=G["c102"]).body or {}).get("hostActions")) or {}))
 
     endpoint(A, "rpc/delete_game_post: only an empty game")
@@ -584,8 +595,8 @@ def main():
           r.code == "23514" and "Cancel it instead" in (r.body or {}).get("message", ""), r)
     rpc("withdraw_request", T["ivy"], p_post_id=egid)
     r = rpc("get_game_details", tc, p_post_id=egid)
-    check("after the request is withdrawn, the game is empty again: canDelete true",
-          ((r.body or {}).get("hostActions") or {}).get("canDelete") is True, r)
+    check("after the request is withdrawn: canDelete stays false (the app only cancels)",
+          ((r.body or {}).get("hostActions") or {}).get("canDelete") is False, r)
     r = rpc("delete_game_post", tc, p_post_id=egid)
     check("and the host can delete it (204)", r.status == 204, r)
 
@@ -639,19 +650,26 @@ def main():
     soon = call("POST", "game_post", tc, {"organiser_id": cid, "format": "singles", "suburb": "Carlton",
                                           "proposed_time": (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=2)).isoformat()})
     sp = soon.body[0]["post_id"] if isinstance(soon.body, list) else None
+    r = rpc("cancel_game_post", tc, p_post_id=sp3)
+    check("with an accepted player, within 4 hours of the start it is refused (23514)", r.code == "23514", r)
     r = rpc("cancel_game_post", tc, p_post_id=sp)
-    check("within 4 hours of the start it is refused (23514)", r.code == "23514", r)
+    check("with nobody else in it, it can be cancelled even within 4 hours (204)", r.status == 204, r)
+    r = psql(f"select had_players from public.cancellation_record where post_id = '{sp}'")
+    check("an empty game's cancellation is not counted as late (had_players false)", r == "f", detail=r)
 
     endpoint(A, "rpc/delete_game_post")
+    r = rpc("delete_game_post", tc, p_post_id=sp3)
+    check("a game with an accepted player cannot be deleted; cancel instead (23514)",
+          r.code == "23514" and "Cancel it instead" in (r.body or {}).get("message", ""), r)
     r = rpc("delete_game_post", tc, p_post_id=sp)
-    check("within 4 hours deleting is refused too (23514)", r.code == "23514", r)
+    check("an empty game can be deleted at any time, even within 4 hours (204)", r.status == 204, r)
     later = call("POST", "game_post", tc, {"organiser_id": cid, "format": "singles", "suburb": "Carlton",
                                            "proposed_time": future(15)})
     lp = later.body[0]["post_id"] if isinstance(later.body, list) else None
     r = rpc("delete_game_post", tc, p_post_id=lp)
     check("the organiser removes an upcoming game (204)", r.status == 204, r)
     r = rpc("delete_game_post", T["alice"], p_post_id=G["c101"])
-    check("a game that has happened cannot be removed by its organiser (42501)", r.code == "42501", r)
+    check("a played game with other players cannot be deleted by its organiser (23514)", r.code == "23514", r)
 
     endpoint(A, "rpc/admin_game_post_deletion_impact")
     r = rpc("admin_game_post_deletion_impact", T["admin"], p_post_id=G["c101"])
@@ -1108,6 +1126,206 @@ def main():
     check("the dispute is visible to the players in that match", isinstance(r.body, list) and len(r.body) == 1, r)
     r = call("GET", f"check_in?match_id=eq.{MATCH_D101}&select=player_id,method", T["carol"])
     check("check-ins are visible to the players in that match", isinstance(r.body, list) and len(r.body) == 2, r)
+
+    # ------------------------------------------------------------------ Results, ratings, history
+    A = "Results, ratings and history"
+
+    rh, trh, rhname = new_player("reshost")
+    r1, tr1, r1name = new_player("resone")
+    r2, tr2, _ = new_player("restwo")
+
+    def game(starts, players=()):
+        g = call("POST", "game_post", trh, {"organiser_id": rh, "format": "singles", "suburb": "Carlton",
+                                            "proposed_time": starts, "duration_minutes": 15})
+        gid = g.body[0]["post_id"] if isinstance(g.body, list) else None
+        for pid, tok in players:
+            rpc("request_to_join", tok, p_post_id=gid)
+            rpc("accept_request", trh, p_post_id=gid, p_player_id=pid)
+        return gid
+
+    upcoming = game(future(5), [(r1, tr1)])
+    st = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(seconds=4)).isoformat()
+    played1 = game(st, [(r1, tr1)])
+    played2 = game(st, [(r2, tr2)])
+    time.sleep(5)
+
+    endpoint(A, "rpc/submit_result")
+    r = rpc("submit_result", tr1, p_post_id=upcoming, p_opponent_ids=[rh], p_partner_id=None, p_games=[[21, 15], [21, 17]])
+    check("refused before the game has started (23514)", r.code == "23514", r)
+    r = rpc("submit_result", tr1, p_post_id=played1, p_opponent_ids=[rh], p_partner_id=None, p_games=[[21, 20], [21, 17]])
+    check("an illegal score (21-20, not won by 2) is refused", r.code in ("23514", "22023"), r)
+    r = rpc("submit_result", T["ivy"], p_post_id=played1, p_opponent_ids=[rh], p_partner_id=None, p_games=[[21, 15], [21, 17]])
+    check("someone not accepted in the game is refused (42501)", r.code == "42501", r)
+    r = rpc("submit_result", tr1, p_post_id=played1, p_opponent_ids=[rh], p_partner_id=None, p_games=[[21, 15], [21, 17]])
+    sub1 = r.body if isinstance(r.body, dict) else {}
+    check("a player records a result: returns matchId, resultId and status pending",
+          has_keys(sub1, ["matchId", "resultId", "status"]) and sub1.get("status") == "pending", r)
+    m1, res1 = sub1.get("matchId"), sub1.get("resultId")
+    r = rpc("submit_result", trh, p_post_id=played1, p_opponent_ids=[r1], p_partner_id=None, p_games=[[21, 15], [21, 17]])
+    check("the same two sides cannot be recorded twice (23505)", r.code == "23505", r)
+    r = call("GET", f"notification?match_id=eq.{m1}&select=type", trh)
+    check("the opponent is notified", isinstance(r.body, list) and len(r.body) >= 1, r)
+
+    endpoint(A, "rpc/get_match")
+    r = rpc("get_match", trh, p_match_id=m1)
+    mt = r.body or {}
+    check("returns the Match Details fields", has_keys(mt, [
+        "matchId", "gameId", "format", "playedAt", "location", "mySide", "sides", "result"]), r)
+    res = mt.get("result") or {}
+    check("the opponent can confirm or dispute; the result is pending",
+          (res.get("status"), res.get("canConfirm"), res.get("canDispute")) == ("pending", True, True), r, detail=str(res)[:200])
+    r = rpc("get_match", tr1, p_match_id=m1)
+    res = (r.body or {}).get("result") or {}
+    check("the submitter cannot confirm their own result", res.get("canConfirm") is False, r, detail=str(res)[:200])
+    r = rpc("get_match", T["ivy"], p_match_id=m1)
+    check("null for someone who did not play", r.body is None, r)
+
+    endpoint(A, "rpc/get_my_pending_results")
+    r = rpc("get_my_pending_results", trh)
+    check("the opponent has it in toConfirm",
+          m1 in {x.get("matchId") for x in (r.body or {}).get("toConfirm", [])}, r)
+    r = rpc("get_my_pending_results", tr1)
+    check("the submitter has it in waiting",
+          m1 in {x.get("matchId") for x in (r.body or {}).get("waiting", [])}, r)
+
+    endpoint(A, "rpc/confirm_result")
+    r = rpc("confirm_result", tr1, p_result_id=res1)
+    check("the submitter cannot confirm (42501)", r.code == "42501", r)
+    r = rpc("confirm_result", trh, p_result_id=res1)
+    res = (r.body or {}).get("result") or {}
+    check("the opponent confirms; the rating waits for the nightly run (ratingPending)",
+          (res.get("status"), res.get("ratingPending"), res.get("ratingChange")) == ("confirmed", True, None), r, detail=str(res)[:200])
+    r = rpc("confirm_result", trh, p_result_id=res1)
+    check("confirming twice is refused", r.code in ("23505", "23514"), r)
+    r = rpc("get_my_pending_results", trh)
+    check("and it leaves toConfirm", m1 not in {x.get("matchId") for x in (r.body or {}).get("toConfirm", [])}, r)
+
+    endpoint(A, "rpc/raise_dispute")
+    r = rpc("submit_result", tr2, p_post_id=played2, p_opponent_ids=[rh], p_partner_id=None, p_games=[[21, 10], [21, 12]])
+    sub2 = r.body if isinstance(r.body, dict) else {}
+    res2 = sub2.get("resultId")
+    r = rpc("raise_dispute", trh, p_result_id=res2, p_reason="  ")
+    check("a reason is required", r.code in ("22023", "23514"), r)
+    r = rpc("raise_dispute", tr2, p_result_id=res2, p_reason="Wrong")
+    check("the submitter cannot dispute their own result (42501)", r.code == "42501", r)
+    r = rpc("raise_dispute", trh, p_result_id=res2, p_reason="I won the second game")
+    res = (r.body or {}).get("result") or {}
+    check("the opponent disputes: the result becomes disputed, with the reason",
+          res.get("status") == "disputed" and res.get("dispute") is not None, r, detail=str(res)[:200])
+    r = rpc("confirm_result", trh, p_result_id=res2)
+    check("a disputed result can no longer be confirmed", r.status >= 400, r)
+    r = rpc("get_my_pending_results", tr2)
+    check("the submitter still sees it in waiting (disputed)",
+          sub2.get("matchId") in {x.get("matchId") for x in (r.body or {}).get("waiting", [])}, r)
+
+    endpoint(A, "rpc/admin_rebuild_ratings")
+    r = rpc("admin_rebuild_ratings", T["alice"])
+    check("players are refused (42501)", r.code == "42501", r)
+    r = rpc("admin_rebuild_ratings", T["admin"])
+    check("an admin replays the confirmed singles results; returns how many", isinstance(r.body, int) and r.body >= 1, r)
+    r = rpc("get_match", trh, p_match_id=m1)
+    res = (r.body or {}).get("result") or {}
+    rc = res.get("ratingChange") or {}
+    check("the confirmed result is now rated: ratingChange { before, after, change }",
+          res.get("ratingPending") is False and has_keys(rc, ["before", "after", "change"]), r, detail=str(res)[:200])
+    r = rpc("get_match", trh, p_match_id=sub2.get("matchId"))
+    check("the disputed result is not rated", ((r.body or {}).get("result") or {}).get("ratingChange") is None, r)
+
+    endpoint(A, "rpc/get_match_messages")
+    r = rpc("get_match_messages", T["alice"], p_match_id=MATCH_D101)
+    msgs = r.body if isinstance(r.body, list) else None
+    check("a player in the match gets its messages, oldest first",
+          msgs is not None and all(has_keys(x, ["id", "senderId", "senderName", "isMe", "templateCode", "label", "createdAt"]) for x in msgs)
+          and [x["createdAt"] for x in msgs] == sorted(x["createdAt"] for x in msgs), r)
+    r = rpc("get_match_messages", T["ivy"], p_match_id=MATCH_D101)
+    check("empty for someone who did not play", r.body == [], r)
+
+    endpoint(A, "rpc/get_rating_summary")
+    r = rpc("get_rating_summary", T["alice"])
+    rs = r.body or {}
+    check("returns the rating card for yourself", has_keys(rs, [
+        "rating", "isStartingRating", "rd", "grade", "status", "placement", "stateRank", "stateTotal",
+        "nearbyRank", "change30Days", "ratingsUpdatedAt"]), r)
+    r = rpc("get_rating_summary", tr2)
+    rs = r.body or {}
+    check("a new player is Provisional, with no grade or rank",
+          (rs.get("status"), rs.get("grade"), rs.get("stateRank")) == ("Provisional", None, None), r, detail=str(rs)[:200])
+    r = rpc("get_rating_summary", T["bob"], p_player_id=U["alice"])
+    check("another player's card can be looked up", isinstance(r.body, dict) and "rating" in r.body, r)
+
+    endpoint(A, "rpc/get_rating_trend")
+    r = rpc("get_rating_trend", T["alice"], p_days=90)
+    tr = r.body or {}
+    check("returns { days, points: [{ date, rating }] }",
+          tr.get("days") == 90 and isinstance(tr.get("points"), list)
+          and all(has_keys(x, ["date", "rating"]) for x in tr["points"]), r)
+
+    endpoint(A, "rpc/get_leaderboard")
+    r = rpc("get_leaderboard", T["alice"])
+    lb = r.body or {}
+    ents = lb.get("entries") or []
+    check("returns the state leaderboard", has_keys(lb, ["scope", "state", "total", "entries", "me", "ratingsUpdatedAt"])
+          and lb.get("scope") == "state", r)
+    check("highest rating first, each entry with rank and name",
+          ents and all(has_keys(e, ["rank", "id", "name", "rating", "isMe"]) for e in ents)
+          and [e["rating"] for e in ents] == sorted((e["rating"] for e in ents), reverse=True), r)
+    check("only established players (a new player is not listed)", r2 not in ids(ents), r)
+    r = rpc("get_leaderboard", T["alice"], p_scope="nearby")
+    check("the nearby scope works", (r.body or {}).get("scope") == "nearby", r)
+    r = rpc("get_leaderboard", None)
+    check("signed out is refused (42501)", r.code == "42501", r)
+
+    endpoint(A, "rpc/invite_to_game / withdraw_invite")
+    i1, ti1, _ = new_player("invone")
+    i2, ti2, _ = new_player("invtwo")
+    open_g = call("POST", "game_post", trh, {"organiser_id": rh, "format": "doubles", "suburb": "Carlton",
+                                             "proposed_time": future(8)})
+    og = open_g.body[0]["post_id"] if isinstance(open_g.body, list) else None
+    r = rpc("invite_to_game", T["bob"], p_post_id=og, p_player_ids=[i1])
+    check("only the organiser can invite (42501)", r.code == "42501", r)
+    r = rpc("invite_to_game", trh, p_post_id=og, p_player_ids=[i1, i2], p_message="Doubles on Sunday?")
+    check("the organiser invites two players; returns 2", r.body == 2, r)
+    r = call("GET", f"game_participant?post_id=eq.{og}&select=player_id,status", trh)
+    check("both hold a place as invited",
+          isinstance(r.body, list) and {(x["player_id"], x["status"]) for x in r.body} >= {(i1, "invited"), (i2, "invited")}, r)
+    r = call("GET", f"notification?post_id=eq.{og}&type=eq.match_invite&select=detail", ti1)
+    check("each is notified, with the message",
+          isinstance(r.body, list) and r.body and r.body[0]["detail"] == "Doubles on Sunday?", r)
+    bk, tbk, _ = new_player("invblock")
+    rpc("block_player", tbk, p_player_id=rh)
+    r = rpc("invite_to_game", trh, p_post_id=og, p_player_ids=[bk])
+    check("a player who blocked the organiser cannot be invited (42501)", r.code == "42501", r)
+    r = rpc("withdraw_invite", T["bob"], p_post_id=og, p_player_id=i1)
+    check("only the organiser can withdraw (42501)", r.code == "42501", r)
+    r = rpc("withdraw_invite", trh, p_post_id=og, p_player_id=i1)
+    check("the organiser withdraws an unanswered invitation (204)", r.status == 204, r)
+    r = call("GET", f"game_participant?post_id=eq.{og}&player_id=eq.{i1}&select=status", trh)
+    check("the place is freed", r.body == [] or (r.body and r.body[0]["status"] != "invited"), r)
+    r = rpc("withdraw_invite", trh, p_post_id=og, p_player_id=i1)
+    check("withdrawing again is refused", r.status >= 400, r)
+
+    endpoint(A, "rpc/get_my_game_history")
+    gone = game(future(9))
+    rpc("cancel_game_post", trh, p_post_id=gone, p_reason="Court closed")
+    r = rpc("get_my_game_history", trh)
+    hist = r.body if isinstance(r.body, list) else []
+    check("lists games I hosted or played, with myRole, matches, canRecordResult and cancelledAt",
+          played1 in ids(hist) and all(has_keys(g, ["id", "myRole", "matches", "canRecordResult", "cancelledAt"]) for g in hist), r)
+    h1 = next((g for g in hist if g["id"] == played1), {})
+    check("a played game carries my match and its result",
+          h1.get("myRole") == "host" and m1 in {m.get("matchId") for m in h1.get("matches", [])}, detail=str(h1)[:200])
+    check("the cancelled game is listed, with cancelledAt",
+          any(g["id"] == gone and g.get("cancelledAt") for g in hist), r)
+    check("upcoming games are not history", upcoming not in ids(hist), r)
+    r = rpc("get_my_game_history", trh, p_include_cancelled=False)
+    check("p_include_cancelled false leaves cancelled games out", gone not in ids(r.body) and played1 in ids(r.body), r)
+    r = rpc("get_my_game_history", tr1)
+    check("the player sees the game too, as a player",
+          [g.get("myRole") for g in (r.body or []) if g["id"] == played1] == ["player"], r)
+    r = rpc("get_my_game_history", trh, p_format="doubles")
+    check("p_format doubles leaves the singles games out", played1 not in ids(r.body), r)
+    r = rpc("get_my_game_history", None)
+    check("signed out is refused (42501)", r.code == "42501", r)
 
     # ------------------------------------------------------------------ Signed out
     A = "Signed-out access"

@@ -1,7 +1,7 @@
 /**
  * Entity types for the admin console.
  *
- * Derived from docs/badminton-social-connect-api_v1.2.yaml and scoped to what
+ * Derived from docs/openapi.yaml and scoped to what
  * the admin screens read or write. Field names are snake_case per the PRD /
  * Technical Design Document convention. Fields marked "extension" are not in
  * the PRD's base interfaces; they were added because a screen needs them.

@@ -40,7 +40,7 @@ import type {
 import { consoleGet, readTable } from "./client";
 
 // ---------------------------------------------------------------------------
-// Row shapes (docs/admin-api.md; supabase/functions/admin-api/contract.mjs and console.mjs)
+// Row shapes (docs/ADMIN.md; supabase/functions/admin-api/contract.mjs and console.mjs)
 // ---------------------------------------------------------------------------
 
 interface Versioned {
