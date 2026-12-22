@@ -178,12 +178,9 @@ A static single-page app. Settings, for example on Vercel:
 
 **The host must serve `index.html` for every path** (an SPA rewrite).
 Otherwise links from emails (`/auth/confirmed`, `/reset-password`), Google's
-return to `/auth/callback`, and any page refresh give 404. On Vercel, add
-`frontend/vercel.json`:
-
-```json
-{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
-```
+return to `/auth/callback`, and any page refresh give 404. For Vercel this is
+already in the repo as `frontend/vercel.json`. On another host, add its
+equivalent (for example, a Netlify `_redirects` line `/* /index.html 200`).
 
 Then add the domain to the redirect URLs (step 5) and `ADMIN_ALLOWED_ORIGINS`
 (step 6).

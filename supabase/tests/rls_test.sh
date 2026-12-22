@@ -4,7 +4,7 @@
 set -uo pipefail
 
 API=http://127.0.0.1:54321
-STATUS=$(supabase status -o json 2>/dev/null)
+STATUS=$(npx --no-install supabase status -o json 2>/dev/null)
 ANON=$(echo "$STATUS" | python3 -c 'import sys,json;print(json.load(sys.stdin)["ANON_KEY"])')
 SERVICE=$(echo "$STATUS" | python3 -c 'import sys,json;print(json.load(sys.stdin)["SERVICE_ROLE_KEY"])')
 
@@ -65,6 +65,33 @@ register() { # register <token> [date_of_birth]
 }
 register "$TA" > /dev/null
 register "$TB" > /dev/null
+
+mk_player() { # mk_player <name>: prints "<token> <id>" for a new registered adult
+  local r t i
+  r=$(signup "$1-$RANDOM@example.com" 'Passw0rd!x' "$1")
+  t=$(echo "$r" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
+  i=$(echo "$r" | python3 -c 'import sys,json;d=json.load(sys.stdin);print((d.get("user") or d).get("id",""))')
+  register "$t" > /dev/null
+  echo "$t $i"
+}
+in_secs() { python3 -c 'import sys,datetime;print((datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(seconds=int(sys.argv[1]))).strftime("%Y-%m-%dT%H:%M:%SZ"))' "$1"; }
+jget() { python3 -c 'import sys,json
+d=json.load(sys.stdin); print(d.get(sys.argv[1], "") if isinstance(d, dict) else "")' "$1"; }
+# played_game <host token> <host id> <player token> <player id> <games json>:
+# a singles game that starts in 4 seconds, the player accepted, then the player
+# records the result (their points first) and the host confirms it. Prints the
+# match id.
+played_game() {
+  local g r
+  g=$(as "$1" POST "game_post" "{\"organiser_id\":\"$2\",\"format\":\"singles\",\"player_limit\":2,\"duration_minutes\":15,\"suburb\":\"Carlton\",\"proposed_time\":\"$(in_secs 4)\"}" \
+      | python3 -c 'import sys,json;d=json.load(sys.stdin);print(d[0]["post_id"] if isinstance(d,list) and d else "")')
+  as "$3" POST "rpc/request_to_join" "{\"p_post_id\":\"$g\"}" > /dev/null
+  as "$1" POST "rpc/accept_request" "{\"p_post_id\":\"$g\",\"p_player_id\":\"$4\"}" > /dev/null
+  sleep 5
+  r=$(as "$3" POST "rpc/submit_result" "{\"p_post_id\":\"$g\",\"p_opponent_ids\":[\"$2\"],\"p_partner_id\":null,\"p_games\":$5}")
+  as "$1" POST "rpc/confirm_result" "{\"p_result_id\":\"$(echo "$r" | jget resultId)\"}" > /dev/null
+  echo "$r" | jget matchId
+}
 
 # Game times relative to today, so "upcoming" games stay upcoming. 08:00 UTC is
 # 6-7 pm in Melbourne.
@@ -498,68 +525,85 @@ check "bob can withdraw his own request" 1 \
 check "the organiser can accept him" 1 \
   "$(count "$(as "$TA" PATCH "game_participant?post_id=eq.$GAME&player_id=eq.$IDB" '{"status":"accepted"}')")"
 
+check "taking the last place marks the game full" "full" \
+  "$(as "$TA" GET "game_post?post_id=eq.$GAME&select=status" | python3 -c 'import sys,json;d=json.load(sys.stdin);print(d[0]["status"] if d else "")')"
 BODY="{\"post_id\":\"$GAME\",\"player_id\":\"$IDC\"}"
 R=$(as "$TC" POST "game_participant" "$BODY")
-check "carol can request even though the game is full" 1 "$(count "$R")"
+check "a full game takes no new requests" "ERR:23514" "$(count "$R")"
+check "and is hidden from players who are not in it" 0 \
+  "$(count "$(as "$TC" GET "game_post?post_id=eq.$GAME&select=post_id")")"
+
+# Requests stay private: a second game, with room.
+BODY="{\"organiser_id\":\"$IDA\",\"format\":\"singles\",\"player_limit\":2,\"suburb\":\"Carlton\",\"proposed_time\":\"$(future 31)\"}"
+GAMEP=$(as "$TA" POST "game_post" "$BODY" | python3 -c 'import sys,json
+d=json.load(sys.stdin)
+print(d[0]["post_id"] if isinstance(d,list) and d else "")')
+BODY="{\"post_id\":\"$GAMEP\",\"player_id\":\"$IDC\"}"
+check "carol can ask to join a game with room" 1 "$(count "$(as "$TC" POST "game_participant" "$BODY")")"
 check "bob cannot see carol's pending request" 0 \
-  "$(count "$(as "$TB" GET "game_participant?post_id=eq.$GAME&player_id=eq.$IDC")")"
+  "$(count "$(as "$TB" GET "game_participant?post_id=eq.$GAMEP&player_id=eq.$IDC")")"
 check "the organiser can see it" 1 \
-  "$(count "$(as "$TA" GET "game_participant?post_id=eq.$GAME&player_id=eq.$IDC")")"
-check "accepting carol would exceed the limit" "ERR:23514" \
-  "$(count "$(as "$TA" PATCH "game_participant?post_id=eq.$GAME&player_id=eq.$IDC" '{"status":"accepted"}')")"
+  "$(count "$(as "$TA" GET "game_participant?post_id=eq.$GAMEP&player_id=eq.$IDC")")"
 
 echo
 echo "== 13. matches within a game =="
+# Players record results with submit_result (see supabase/tests/api_test.py);
+# the match tables are written only by admins, for corrections.
+AEMAIL="admin-$RANDOM@example.com"
+curl -s "$API/auth/v1/admin/users" -H "apikey: $SERVICE" -H "Authorization: Bearer $SERVICE" \
+  -H 'Content-Type: application/json' \
+  -d "{\"email\":\"$AEMAIL\",\"password\":\"Passw0rd!x\",\"email_confirm\":true,\"app_metadata\":{\"role\":\"admin\"},\"user_metadata\":{\"username\":\"admin_$RANDOM\"}}" > /dev/null
+TADM=$(curl -s "$API/auth/v1/token?grant_type=password" -H "apikey: $ANON" -H 'Content-Type: application/json' \
+  -d "{\"email\":\"$AEMAIL\",\"password\":\"Passw0rd!x\"}" | python3 -c 'import sys,json;print(json.load(sys.stdin)["access_token"])')
+
 BODY="{\"post_id\":\"$GAME\",\"created_by\":\"$IDA\",\"format\":\"singles\"}"
-R=$(as "$TA" POST "match" "$BODY")
-check "the organiser can record a match" 1 "$(count "$R")"
+check "the organiser cannot write a match directly" "ERR:42501" "$(count "$(as "$TA" POST "match" "$BODY")")"
+BODY="{\"post_id\":\"$GAME\",\"created_by\":\"$IDB\",\"format\":\"singles\"}"
+check "nor can a roster player" "ERR:42501" "$(count "$(as "$TB" POST "match" "$BODY")")"
+BODY="{\"post_id\":\"$GAME\",\"created_by\":\"$IDC\",\"format\":\"singles\"}"
+check "nor someone not on the roster" "ERR:42501" "$(count "$(as "$TC" POST "match" "$BODY")")"
+
+BODY="{\"post_id\":\"$GAME\",\"created_by\":\"$IDA\",\"format\":\"singles\"}"
+R=$(as "$TADM" POST "match" "$BODY")
+check "an admin can record a match" 1 "$(count "$R")"
 M1=$(echo "$R" | python3 -c 'import sys,json
 d=json.load(sys.stdin)
 print(d[0]["match_id"] if isinstance(d,list) and d else "")')
 
-BODY="{\"post_id\":\"$GAME\",\"created_by\":\"$IDB\",\"format\":\"singles\"}"
-R=$(as "$TB" POST "match" "$BODY")
-check "a roster player can also record one" 1 "$(count "$R")"
-
-BODY="{\"post_id\":\"$GAME\",\"created_by\":\"$IDC\",\"format\":\"singles\"}"
-R=$(as "$TC" POST "match" "$BODY")
-check "someone not on the roster cannot" "ERR:42501" "$(count "$R")"
-
 BODY="{\"match_id\":\"$M1\",\"player_id\":\"$IDA\",\"side\":\"a\"}"
-R=$(as "$TA" POST "match_participant" "$BODY")
-check "alice takes side a" 1 "$(count "$R")"
+check "players cannot add themselves to a match" "ERR:42501" "$(count "$(as "$TA" POST "match_participant" "$BODY")")"
+check "the admin puts alice on side a" 1 "$(count "$(as "$TADM" POST "match_participant" "$BODY")")"
 
 BODY="{\"match_id\":\"$M1\",\"player_id\":\"$IDC\",\"side\":\"b\"}"
-R=$(as "$TA" POST "match_participant" "$BODY")
-check "carol cannot play, she is not on the roster" "ERR:23514" "$(count "$R")"
+check "carol cannot play, she is not on the roster" "ERR:23514" "$(count "$(as "$TADM" POST "match_participant" "$BODY")")"
 
 check "a singles match cannot be completed with one side empty" "ERR:23514" \
-  "$(count "$(as "$TA" PATCH "match?match_id=eq.$M1" '{"status":"completed"}')")"
+  "$(count "$(as "$TADM" PATCH "match?match_id=eq.$M1" '{"status":"completed"}')")"
 
 BODY="{\"match_id\":\"$M1\",\"player_id\":\"$IDB\",\"side\":\"b\"}"
-R=$(as "$TA" POST "match_participant" "$BODY")
-check "bob takes side b" 1 "$(count "$R")"
+check "bob takes side b" 1 "$(count "$(as "$TADM" POST "match_participant" "$BODY")")"
 
 check "now the match can be completed" 1 \
-  "$(count "$(as "$TA" PATCH "match?match_id=eq.$M1" '{"status":"completed"}')")"
+  "$(count "$(as "$TADM" PATCH "match?match_id=eq.$M1" '{"status":"completed"}')")"
 
 BODY="{\"match_id\":\"$M1\",\"submitted_by\":\"$IDA\",\"score\":\"21-18 21-15\",\"winning_side\":\"a\"}"
-R=$(as "$TA" POST "match_result" "$BODY")
-check "a participant submits a result naming the winning side" 1 "$(count "$R")"
+check "players cannot write a result directly (submit_result only)" "ERR:42501" \
+  "$(count "$(as "$TA" POST "match_result" "$BODY")")"
 
 echo
 echo "== 14. side limits by format =="
 BODY="{\"post_id\":\"$GAME\",\"created_by\":\"$IDA\",\"format\":\"singles\"}"
-R=$(as "$TA" POST "match" "$BODY")
+R=$(as "$TADM" POST "match" "$BODY")
 M2=$(echo "$R" | python3 -c 'import sys,json
 d=json.load(sys.stdin)
 print(d[0]["match_id"] if isinstance(d,list) and d else "")')
 BODY="{\"match_id\":\"$M2\",\"player_id\":\"$IDA\",\"side\":\"a\"}"
-as "$TA" POST "match_participant" "$BODY" > /dev/null
+as "$TADM" POST "match_participant" "$BODY" > /dev/null
 BODY="{\"match_id\":\"$M2\",\"player_id\":\"$IDB\",\"side\":\"a\"}"
-R=$(as "$TA" POST "match_participant" "$BODY")
+R=$(as "$TADM" POST "match_participant" "$BODY")
 check "a singles side cannot hold two players" "ERR:23514" "$(count "$R")"
-# 3 recorded by hand, plus the one BL-017 creates when bob was accepted.
+BODY="{\"post_id\":\"$GAME\",\"created_by\":\"$IDA\",\"format\":\"singles\"}"
+as "$TADM" POST "match" "$BODY" > /dev/null
 check "several matches can belong to one game" 3 \
   "$(count "$(as "$TA" GET "match?post_id=eq.$GAME&select=match_id")")"
 
@@ -719,10 +763,15 @@ check "a non-organiser cannot cancel" "42501" \
 
 SOON=$(python3 -c 'import datetime;print((datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M:%SZ"))')
 G2=$(as "$TA" POST "game_post" "{\"organiser_id\":\"$IDA\",\"format\":\"singles\",\"suburb\":\"Carlton\",\"proposed_time\":\"$SOON\"}" | field post_id)
-check "cancelling within 4 hours of the start is refused" "23514" \
+as "$TC" POST "rpc/request_to_join" "{\"p_post_id\":\"$G2\"}" > /dev/null
+as "$TA" POST "rpc/accept_request" "{\"p_post_id\":\"$G2\",\"p_player_id\":\"$IDC\"}" > /dev/null
+check "with a player in it, cancelling within 4 hours of the start is refused" "23514" \
   "$(as "$TA" POST "rpc/cancel_game_post" "{\"p_post_id\":\"$G2\"}" | code)"
-check "so is deleting" "23514" \
+check "and it cannot be deleted (cancel it instead)" "23514" \
   "$(as "$TA" POST "rpc/delete_game_post" "{\"p_post_id\":\"$G2\"}" | code)"
+G2E=$(as "$TA" POST "game_post" "{\"organiser_id\":\"$IDA\",\"format\":\"singles\",\"suburb\":\"Carlton\",\"proposed_time\":\"$SOON\"}" | field post_id)
+check "with nobody else in it, it can be cancelled any time" "EMPTY" \
+  "$(as "$TA" POST "rpc/cancel_game_post" "{\"p_post_id\":\"$G2E\"}" | code)"
 
 BODY="{\"p_post_id\":\"$G1\",\"p_reason\":\"Court closed\"}"
 check "the organiser cancels with a reason" "" "$(as "$TA" POST "rpc/cancel_game_post" "$BODY")"
@@ -749,28 +798,28 @@ check "the organiser deletes an upcoming game nobody has asked to join" "" \
 check "it is hidden from players" 0 "$(count "$(as "$TB" GET "game_post?post_id=eq.$G3E")")"
 check "including the organiser" 0 "$(count "$(as "$TA" GET "game_post?post_id=eq.$G3E")")"
 
-check "a game that has happened cannot be deleted by its organiser" "42501" \
+check "a game other players are in cannot be deleted by its organiser" "23514" \
   "$(as "$TA" POST "rpc/delete_game_post" "{\"p_post_id\":\"$GAME\"}" | code)"
 check "players cannot see the admin warning data" "42501" \
   "$(as "$TA" POST "rpc/admin_game_post_deletion_impact" "{\"p_post_id\":\"$GAME\"}" | code)"
 
-AEMAIL="admin-$RANDOM@example.com"
-curl -s "$API/auth/v1/admin/users" -H "apikey: $SERVICE" -H "Authorization: Bearer $SERVICE" \
-  -H 'Content-Type: application/json' \
-  -d "{\"email\":\"$AEMAIL\",\"password\":\"Passw0rd!x\",\"email_confirm\":true,\"app_metadata\":{\"role\":\"admin\"},\"user_metadata\":{\"username\":\"admin_$RANDOM\"}}" > /dev/null
-TADM=$(curl -s "$API/auth/v1/token?grant_type=password" -H "apikey: $ANON" -H 'Content-Type: application/json' \
-  -d "{\"email\":\"$AEMAIL\",\"password\":\"Passw0rd!x\"}" | python3 -c 'import sys,json;print(json.load(sys.stdin)["access_token"])')
 check "admins still see deleted posts" 1 "$(count "$(as "$TADM" GET "game_post?post_id=eq.$G3E")")"
-check "the admin warning shows what would change" '[true,3]' \
-  "$(as "$TADM" POST "rpc/admin_game_post_deletion_impact" "{\"p_post_id\":\"$GAME\"}" | python3 -c 'import sys,json
-d=json.load(sys.stdin); print(json.dumps([d["has_happened"], d["matches"]], separators=(",",":")))')"
-BODY="{\"p_post_id\":\"$GAME\",\"p_reason\":\" \"}"
+
+# A game that has happened, with a confirmed result: dave beat erin.
+read -r TD IDD <<< "$(mk_player dave)"
+read -r TE IDE <<< "$(mk_player erin)"
+PGM=$(played_game "$TD" "$IDD" "$TE" "$IDE" '[[15,21],[17,21]]')
+PG=$(as "$TADM" GET "match?match_id=eq.$PGM&select=post_id" | field post_id)
+check "the admin warning shows what would change" '[true,1,1]' \
+  "$(as "$TADM" POST "rpc/admin_game_post_deletion_impact" "{\"p_post_id\":\"$PG\"}" | python3 -c 'import sys,json
+d=json.load(sys.stdin); print(json.dumps([d["has_happened"], d["matches"], d["confirmed_results"]], separators=(",",":")))')"
+BODY="{\"p_post_id\":\"$PG\",\"p_reason\":\" \"}"
 check "an admin delete needs a reason" "23514" "$(as "$TADM" POST "rpc/admin_delete_game_post" "$BODY" | code)"
-BODY="{\"p_post_id\":\"$GAME\",\"p_reason\":\"Fabricated results\"}"
+BODY="{\"p_post_id\":\"$PG\",\"p_reason\":\"Fabricated results\"}"
 check "an admin can delete a game that has happened" "" "$(as "$TADM" POST "rpc/admin_delete_game_post" "$BODY")"
-check "its matches are kept" 3 "$(count "$(as "$TADM" GET "match?post_id=eq.$GAME&select=match_id")")"
+check "its matches are kept" 1 "$(count "$(as "$TADM" GET "match?post_id=eq.$PG&select=match_id")")"
 check "its results stop counting towards rankings" "True" \
-  "$(as "$TADM" GET "match_result?match_id=eq.$M1&select=excluded_from_ranking" | field excluded_from_ranking)"
+  "$(as "$TADM" GET "match_result?match_id=eq.$PGM&select=excluded_from_ranking" | field excluded_from_ranking)"
 
 echo
 echo "== 19. join requests (BL-017) =="
@@ -802,33 +851,23 @@ check "other players cannot list a game's requests" "42501" "$(rpc "$TB" get_joi
 BODY="{\"p_post_id\":\"$G4\",\"p_player_id\":\"$IDC\"}"
 check "only the organiser can accept" "42501" \
   "$(rpc "$TB" accept_request "$BODY")"
+BODY="{\"p_post_id\":\"$G4\"}"
+check "bob asks too, while there is room" "EMPTY" "$(rpc "$TB" request_to_join "$BODY")"
 BODY="{\"p_post_id\":\"$G4\",\"p_player_id\":\"$IDC\"}"
-check "the organiser accepts" "EMPTY" \
+check "the organiser accepts carol" "EMPTY" \
   "$(rpc "$TA" accept_request "$BODY")"
 check "accepting does not create a match (matches are the results work)" 0 \
   "$(count "$(as "$TA" GET "match?post_id=eq.$G4&select=match_id")")"
-# A match for the profile and history checks below, set up through the match
-# tables as the results work will: alice (side a) against carol (side b).
-BODY="{\"post_id\":\"$G4\",\"created_by\":\"$IDA\",\"format\":\"singles\"}"
-GM=$(as "$TA" POST "match" "$BODY" | field match_id)
-BODY="{\"match_id\":\"$GM\",\"player_id\":\"$IDA\",\"side\":\"a\"}"; as "$TA" POST "match_participant" "$BODY" > /dev/null
-BODY="{\"match_id\":\"$GM\",\"player_id\":\"$IDC\",\"side\":\"b\"}"; as "$TA" POST "match_participant" "$BODY" > /dev/null
-check "the match tables still let the game's host set one up" '["a","b"]' \
-  "$(as "$TA" GET "match_participant?match_id=eq.$GM&select=player_id,side" | python3 -c 'import sys,json
-rows={r["player_id"]:r["side"] for r in json.load(sys.stdin)}
-print(json.dumps([rows.get("'$IDA'"), rows.get("'$IDC'")], separators=(",",":")))')"
+check "filling the last place declines the other pending requests" "rejected" \
+  "$(as "$TA" GET "game_participant?post_id=eq.$G4&player_id=eq.$IDB&select=status" | field status)"
+check "and tells the player the game is full" 1 \
+  "$(count "$(as "$TB" GET "notification?type=eq.request_declined&post_id=eq.$G4&select=notification_id")")"
 BODY="{\"p_post_id\":\"$G4\",\"p_player_id\":\"$IDC\"}"
 check "accepting again is refused" "23514" \
   "$(rpc "$TA" accept_request "$BODY")"
 
 BODY="{\"p_post_id\":\"$G4\"}"
-check "bob can still ask while the game is full" "EMPTY" "$(rpc "$TB" request_to_join "$BODY")"
-BODY="{\"p_post_id\":\"$G4\",\"p_player_id\":\"$IDB\"}"
-check "but accepting him would overfill it" "23514" \
-  "$(rpc "$TA" accept_request "$BODY")"
-BODY="{\"p_post_id\":\"$G4\",\"p_player_id\":\"$IDB\"}"
-check "the organiser declines him" "EMPTY" \
-  "$(rpc "$TA" decline_request "$BODY")"
+check "a full game takes no new requests" "23514" "$(rpc "$TD" request_to_join "$BODY")"
 BODY="{\"p_post_id\":\"$G4\"}"
 check "a declined player cannot ask again" "23514" "$(rpc "$TB" request_to_join "$BODY")"
 BODY="{\"p_post_id\":\"$G1\"}"
@@ -844,9 +883,8 @@ check "other players cannot read someone's history" 0 \
 
 echo
 echo "== 20. player profiles (BL-019) =="
-SUB="{\"match_id\":\"$GM\",\"submitted_by\":\"$IDC\",\"score\":\"21-15 21-17\",\"winning_side\":\"b\"}"
-RID=$(as "$TC" POST "match_result" "$SUB" | field result_id)
-as "$TADM" PATCH "match_result?result_id=eq.$RID" '{"status":"confirmed"}' > /dev/null
+# A confirmed result for the profile and history checks: carol beats alice.
+GM=$(played_game "$TA" "$IDA" "$TC" "$IDC" '[[21,15],[21,17]]')
 BODY="{\"p_player_id\":\"$IDC\"}"
 PROF=$(as "$TB" POST "rpc/get_player_profile" "$BODY")
 check "a profile has the Player Profile screen's fields" "yes" \
@@ -911,13 +949,15 @@ TN=$(signup_meta "nobody-$RANDOM@example.com" '{"first_name":"Ned"}')
 check "unregistered accounts find nothing" "[]" "$(as "$TN" POST "rpc/search_games" '{}')"
 
 BODY="{\"p_post_id\":\"$G4\"}"
-DET=$(as "$TB" POST "rpc/get_game_details" "$BODY")
+check "a full game's details are hidden from a player who is not in it" "null" \
+  "$(as "$TB" POST "rpc/get_game_details" "$BODY")"
+DET=$(as "$TC" POST "rpc/get_game_details" "$BODY")
 check "game details show the host's stats and the roster" "yes" \
   "$(echo "$DET" | python3 -c 'import sys,json
 d=json.load(sys.stdin); h=d["host"]
 ok=all(k in h for k in ("name","rating","verifiedMatches","reliability")) and len(d["players"])==2 and d["players"][0]["host"]
 print("yes" if ok else json.dumps(d)[:300])')"
-check "and the caller's own request status" "declined" \
+check "and the caller's own status" "accepted" \
   "$(echo "$DET" | python3 -c 'import sys,json;print(json.load(sys.stdin)["myStatus"])')"
 check "players do not manage someone else's game" "False" \
   "$(echo "$DET" | python3 -c 'import sys,json;print(json.load(sys.stdin)["canManage"])')"
@@ -1168,9 +1208,14 @@ check "withdrawing within 24 hours is late" "True" \
 check "and costs reliability (2 / 2.5 = 80%)" "[80,1]" \
   "[$(rel "$TA" "$IDW" reliability),$(rel "$TA" "$IDW" lateWithdrawals)]"
 BODY="{\"organiser_id\":\"$IDO\",\"format\":\"singles\",\"player_limit\":2,\"suburb\":\"Carlton\",\"proposed_time\":\"$(in_secs 36000)\"}"
+GLE=$(as "$TO" POST "game_post" "$BODY" | field post_id)
+BODY="{\"p_post_id\":\"$GLE\"}"; rpc "$TO" cancel_game_post "$BODY" > /dev/null
+check "cancelling a game nobody else is in costs the organiser nothing" 100 "$(rel "$TA" "$IDO" reliability)"
+BODY="{\"organiser_id\":\"$IDO\",\"format\":\"singles\",\"player_limit\":2,\"suburb\":\"Carlton\",\"proposed_time\":\"$(in_secs 36000)\"}"
 GLC=$(as "$TO" POST "game_post" "$BODY" | field post_id)
+join_and_accept "$GLC"
 BODY="{\"p_post_id\":\"$GLC\"}"; rpc "$TO" cancel_game_post "$BODY" > /dev/null
-check "an organiser cancelling within 24 hours loses reliability too" 80 "$(rel "$TA" "$IDO" reliability)"
+check "an organiser cancelling within 24 hours with a player in it loses reliability too" 80 "$(rel "$TA" "$IDO" reliability)"
 
 BODY="{\"p_player_id\":\"$IDC\"}"
 HIST=$(as "$TB" POST "rpc/get_player_history" "$BODY")

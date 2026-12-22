@@ -143,11 +143,14 @@ is in `select * from net._http_response order by id desc limit 5;`.
 | Admin API | See [ADMIN.md](ADMIN.md#tests) |
 | Venue geocoder | `npx deno test --no-check supabase/functions/geocode-venues/nominatim_test.ts` and `python3 -m unittest supabase/seeds/scripts/test_generate_venues.py` |
 | Venue pins and Maps links | `python3 supabase/tests/venue_maps_check.py` (`--offline` skips Google) |
+| Database functions, as the app calls them | `python3 supabase/tests/api_test.py` (writes `docs/api-test-report.md`) |
+| Row-level security, through the REST API | `bash supabase/tests/rls_test.sh` |
 | Rating engine checks | [`supabase/tests/rating/`](../supabase/tests/rating/): exploratory scripts, not a full suite |
 
-`supabase/tests/rls_test.sh` and `api_test.py` are the older security and API
-suites. Some checks write results directly, which the results rework (October
-2026) no longer allows, so they may fail; update them before relying on them.
+`api_test.py` and `rls_test.sh` run against the local stack with the dev seed
+loaded. They make their own throwaway accounts, so they can be run again
+without a reset. Each takes about a minute, and adds to the tests when you
+change a rule.
 
 ## Troubleshooting
 

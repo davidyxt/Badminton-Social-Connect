@@ -7,8 +7,9 @@ any of it changes.
 
 - **Code:** the player app, admin console and backend are feature-complete
   for the agreed scope and run end to end locally (60 migrations, both apps
-  build and their tests pass, 0 known dependency vulnerabilities). The older
-  database test suites need updating; see below.
+  build and their tests pass, 0 known dependency vulnerabilities). The
+  database suites pass: `api_test.py` 359 of 359, `rls_test.sh` 350 of 350
+  (22 December 2026).
 - **Deployment:** **none.** Neither app is hosted, and there's no Supabase
   project to hand over: create a new one following
   [DEPLOYMENT.md](DEPLOYMENT.md).
@@ -60,22 +61,14 @@ any of it changes.
 ## Before going live
 
 1. Create the Supabase project and deploy ([DEPLOYMENT.md](DEPLOYMENT.md)).
-2. Add the SPA rewrite for the player app's host (`frontend/vercel.json`; not
-   in the repo yet). Without it, email links and refreshes return 404.
-3. Get permission for the BadmintonHub venue list; add GeoNames and
+2. Get permission for the BadmintonHub venue list; add GeoNames and
    OpenStreetMap credits; publish terms and privacy pages.
-4. Set up Resend on a domain the client controls; turn CAPTCHA on.
-5. Use separate staging and production Supabase projects.
+3. Set up Resend on a domain the client controls; turn CAPTCHA on.
+4. Use separate staging and production Supabase projects.
 
 ## Known issues and tech debt
 
 - **No CI.** Builds, tests and deploys are manual.
-- **Older test suites.** `supabase/tests/api_test.py` (294 of 302 pass) and
-  `rls_test.sh` (313 of 343 pass) still expect rules that the results rework
-  and the December changes replaced; the failures checked so far are outdated
-  tests, not app bugs. They also have no cases for 13 functions (results,
-  ratings, leaderboards, December invitations and history). Run on
-  20 December 2026; they need updating.
 - **`match_result.status = 'rejected'`** is allowed by the table but nothing
   sets it.
 - **`delete_game_post`** is unused by the app but still callable.
